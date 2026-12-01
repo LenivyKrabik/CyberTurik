@@ -238,10 +238,10 @@ CREATE TABLE "sponsor" (
 
 
 CREATE INDEX idx_player_nickname
-ON player (nickname)
+ON player (nickname);
 
 CREATE INDEX idx_torunament_name
-ON tournament (tournament_name)
+ON tournament (tournament_name);
 
 CREATE INDEX idx_torunament_participation
-ON tournament_participation (game_team_id, tournament_id)
+ON tournament_participation (game_team_id, tournament_id);
