@@ -46,7 +46,9 @@ echo "Everything is oki-doki!"
 echo "Some parts are oki-doki!"
 ```
 
-## Організація каталогів
+## Архітектура проекту
+
+### Організація каталогів
 
 ```
 coursework/
@@ -90,6 +92,10 @@ coursework/
     └── unit/                 # Модульні тести
         └── test_validators.py
 ```
+
+### Використані технології (бібліотеки)
+
+- FastAPI - імпелентація RestAPI з роутингом
 
 ## Приклади API/використання
 
