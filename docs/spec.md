@@ -68,6 +68,13 @@ GET /orginizers/{orginizer_name} - інформація про організа�
 GET /orginizers/{orginizer_name}/last_active - остання активність організатора
 
 POST /orginizers/new - новий організатор
+POST /orginizers/newAndTournament - новий організатор і турнір
+
+## /sponsors
+
+DELETE /sponsors/{sponsor_id} - видалити спонсора
+PATCH /sponsors/{sponsor_id}/budget - оновити бюджет спонсора
+
 
 ## /analitics
 
