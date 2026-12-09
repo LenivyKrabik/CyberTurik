@@ -6,10 +6,11 @@ from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse
 
 
-from routes import root  # Оцю штуку наштампувати для роутерів з усіх сил
+from routes import root, tournament  # <-- Додали tournament сюди
 
 app = FastAPI()
-app.include_router(root.router) # Цю теж по самі гланди
+app.include_router(root.router)
+app.include_router(tournament.router)  # <-- Підключили твої шляхи сюди
 
 @app.get("/ping", response_class = PlainTextResponse)
 async def ping():
