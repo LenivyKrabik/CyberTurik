@@ -96,10 +96,10 @@ class TournamentRepository:
         stmt = delete(Tournament).where(Tournament.tournament_id == tournament_id)
         await self.db.execute(stmt)
 
-    # 4. SIMPLE SELECT #1 (по назві гри + статусу)
-    async def get_by_game_name_and_status(
+# 4. SIMPLE SELECT #1 (по ID гри + статусу)
+    async def get_by_game_and_status(
         self,
-        game_name: str,
+        game_id: int,
         status: TournamentStatus,
         limit: int = 20,
         offset: int = 0,
@@ -115,7 +115,7 @@ class TournamentRepository:
             )
             .join(Game, Tournament.game_id == Game.game_id)
             .join(Orginizer, Tournament.orginizer_id == Orginizer.orginizer_id)
-            .where(Game.game_name.ilike(game_name), Tournament.status == status)
+            .where(Tournament.game_id == game_id, Tournament.status == status)
             .order_by(Tournament.start_date.asc())
             .limit(limit)
             .offset(offset)
