@@ -85,11 +85,11 @@ class TournamentService:
 
         return {"deleted_tournament_id": tournament_id}
 
-    async def list_by_game(
-        self, game_name: str, tournament_status: TournamentStatus, limit: int, offset: int
+async def list_by_game(
+        self, game_id: int, tournament_status: TournamentStatus, limit: int, offset: int
     ):
-        return await self.repo.get_by_game_name_and_status(
-            game_name, tournament_status, limit, offset
+        return await self.repo.get_by_game_and_status(
+            game_id, tournament_status, limit, offset
         )
 
     async def search_tournaments(
