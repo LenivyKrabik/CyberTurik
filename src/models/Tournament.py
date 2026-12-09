@@ -33,7 +33,7 @@ class Tournament(Base):
     orginizer_id: Mapped[int] = mapped_column(
         ForeignKey("orginizer.orginizer_id", ondelete="RESTRICT", onupdate="CASCADE"), nullable=False
     )
-    tournament_name: Mapped[str] = mapped_column(Text, nullable=False, index=True)
+    tournament_name: Mapped[str] = mapped_column(Text, nullable=False)
     start_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     status: Mapped[TournamentStatus] = mapped_column(
         pg_enum(TournamentStatus, "tournament_status"),
