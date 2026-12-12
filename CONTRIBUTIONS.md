@@ -7,11 +7,12 @@
 
 ## Драшпуль Олександр:
 
-- Реалізував транзакційне створення турніру з призовим фондом та спонсорами (`POST /tournaments/`)
-- Реалізував запуск турніру з песимістичним блокуванням `FOR UPDATE` (`PATCH /tournaments/{tournament_id}/start`)
-- Реалізував жорстке видалення скасованого турніру з каскадним очищенням (`DELETE /tournaments/{tournament_id}`)
-- Реалізував фільтрацію турнірів за грою, статусом, пошук за назвою (`GET /tournaments/by-game/{game_id}`, `GET /tournaments/search`)
-- Написав складний аналітичний запит фінансового рейтингу дисциплін із використанням CTE та віконних функцій (`GET /tournaments/analytics/financial`)
+- Реалізував ендпоінти:
+  - `POST /tournaments/`
+  - `PATCH /tournaments/{tournament_id}/start`
+  - `DELETE /tournaments/{tournament_id}`
+  - `GET /tournaments/by-game/{game_id}`, `GET /tournaments/search`
+  - `GET /tournaments/analytics/financial`
 
 ## Колодій Олександр:
 
