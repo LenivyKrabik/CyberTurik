@@ -32,21 +32,22 @@ class TournamentRepository:
         self.db.add(tournament)
         await self.db.flush()
 
-        prizes = [
-            Prize(tournament_id=tournament.tournament_id, place=p.place, prize=p.prize)
-            for p in data.prizes
-        ]
-        sponsors = [
-            Sponsor(
-                tournament_id=tournament.tournament_id,
-                sponsor_name=s.sponsor_name,
-                budget=s.budget,
-            )
-            for s in data.sponsors
-        ]
+        if data.prizes:
+            prizes = [
+                Prize(tournament_id=tournament.tournament_id, place=p.place, prize=p.prize)
+                for p in data.prizes
+            ]
+            self.db.add_all(prizes)
 
-        self.db.add_all(prizes)
-        if sponsors:
+        if data.sponsors:
+            sponsors = [
+                Sponsor(
+                    tournament_id=tournament.tournament_id,
+                    sponsor_name=s.sponsor_name,
+                    budget=s.budget,
+                )
+                for s in data.sponsors
+            ]
             self.db.add_all(sponsors)
 
         await self.db.flush()
@@ -76,13 +77,6 @@ class TournamentRepository:
         res = await self.db.execute(stmt)
         return res.scalar_one()
 
-    async def count_prizes(self, tournament_id: int) -> int:
-        stmt = select(func.count()).select_from(Prize).where(
-            Prize.tournament_id == tournament_id
-        )
-        res = await self.db.execute(stmt)
-        return res.scalar_one()
-
     # 3. DELETE
     async def count_finished_matches(self, tournament_id: int) -> int:
         stmt = select(func.count()).select_from(GameMatch).where(
@@ -96,37 +90,12 @@ class TournamentRepository:
         stmt = delete(Tournament).where(Tournament.tournament_id == tournament_id)
         await self.db.execute(stmt)
 
-# 4. SIMPLE SELECT #1 (по ID гри + статусу)
-    async def get_by_game_and_status(
-        self,
-        game_id: int,
-        status: TournamentStatus,
-        limit: int = 20,
-        offset: int = 0,
-    ) -> Sequence[dict]:
-        stmt = (
-            select(
-                Tournament.tournament_id,
-                Tournament.tournament_name,
-                Tournament.start_date,
-                Tournament.status,
-                Game.game_name,
-                Orginizer.orginizer_name,
-            )
-            .join(Game, Tournament.game_id == Game.game_id)
-            .join(Orginizer, Tournament.orginizer_id == Orginizer.orginizer_id)
-            .where(Tournament.game_id == game_id, Tournament.status == status)
-            .order_by(Tournament.start_date.asc())
-            .limit(limit)
-            .offset(offset)
-        )
-        res = await self.db.execute(stmt)
-        return res.mappings().all()
-
-    # 5. SIMPLE SELECT #2 (пошук по назві турніру та даті)
+    # 4. УНІВЕРСАЛЬНИЙ ПОШУК ТА ФІЛЬТРАЦІЯ (за назвою, грою, статусом, датою)
     async def search_tournaments(
         self,
         query: Optional[str] = None,
+        game_id: Optional[int] = None,
+        status: Optional[TournamentStatus] = None,
         date_from: Optional[datetime] = None,
         limit: int = 20,
         offset: int = 0,
@@ -137,20 +106,28 @@ class TournamentRepository:
                 Tournament.tournament_name,
                 Tournament.start_date,
                 Tournament.status,
+                Game.game_id,
+                Game.game_name,
                 Orginizer.orginizer_name,
             )
+            .join(Game, Tournament.game_id == Game.game_id)
             .join(Orginizer, Tournament.orginizer_id == Orginizer.orginizer_id)
         )
+        
         if query:
             stmt = stmt.where(Tournament.tournament_name.ilike(f"%{query}%"))
-        if date_from:
+        if game_id is not None:
+            stmt = stmt.where(Tournament.game_id == game_id)
+        if status is not None:
+            stmt = stmt.where(Tournament.status == status)
+        if date_from is not None:
             stmt = stmt.where(Tournament.start_date >= date_from)
 
-        stmt = stmt.order_by(Tournament.start_date.desc()).limit(limit).offset(offset)
+        stmt = stmt.order_by(Tournament.start_date.asc()).limit(limit).offset(offset)
         res = await self.db.execute(stmt)
         return res.mappings().all()
 
-    # 6. ANALYTICAL SELECT
+    # 5. ANALYTICAL SELECT
     async def get_games_financial_analytics(self) -> Sequence[dict]:
         sql = text("""
             WITH game_financials AS (
