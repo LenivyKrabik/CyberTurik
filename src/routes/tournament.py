@@ -8,13 +8,14 @@ from models.Tournament import TournamentStatus
 from schemas.tournament import TournamentCreateRequest, TournamentFullResponse
 from services.tournament_service import TournamentService
 
-router = APIRouter(prefix="/tournaments", tags=["Tournaments"])
+router = APIRouter()
 
 
 @router.post(
-    "/",
+    "/tournaments/",
     response_model=TournamentFullResponse,
     status_code=status.HTTP_201_CREATED,
+    tags=["Tournaments"],
 )
 async def create_tournament(
     payload: TournamentCreateRequest,
@@ -23,7 +24,7 @@ async def create_tournament(
     return await TournamentService(db).create_tournament(payload)
 
 
-@router.patch("/{tournament_id}/start")
+@router.patch("/tournaments/{tournament_id}/start", tags=["Tournaments"])
 async def start_tournament(
     tournament_id: int,
     db: AsyncSession = Depends(getdb),
@@ -31,7 +32,7 @@ async def start_tournament(
     return await TournamentService(db).start_tournament(tournament_id)
 
 
-@router.delete("/{tournament_id}")
+@router.delete("/tournaments/{tournament_id}", tags=["Tournaments"])
 async def delete_tournament(
     tournament_id: int,
     db: AsyncSession = Depends(getdb),
@@ -39,29 +40,22 @@ async def delete_tournament(
     return await TournamentService(db).delete_cancelled_tournament(tournament_id)
 
 
-@router.get("/by-game/{game_id}")
-async def get_tournaments_by_game(
-    game_id: int,
-    status: TournamentStatus = Query(TournamentStatus.PLANNED),
-    limit: int = Query(20, ge=1, le=100),
-    offset: int = Query(0, ge=0),
-    db: AsyncSession = Depends(getdb),
-):
-    return await TournamentService(db).list_by_game(game_id, status, limit, offset)
-
-
-@router.get("/search")
+@router.get("/tournaments/search", tags=["Tournaments"])
 async def search_tournaments(
-    q: str = Query(..., min_length=1),
-    date_from: Optional[datetime] = Query(None),
+    q: Optional[str] = Query(None, min_length=1, description="Пошук за назвою"),
+    game_id: Optional[int] = Query(None, description="Фільтр за ID гри"),
+    status: Optional[TournamentStatus] = Query(None, description="Фільтр за статусом"),
+    date_from: Optional[datetime] = Query(None, description="Турніри починаючи з дати"),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(getdb),
 ):
-    return await TournamentService(db).search_tournaments(q, date_from, limit, offset)
+    return await TournamentService(db).search_tournaments(
+        q, game_id, status, date_from, limit, offset
+    )
 
 
-@router.get("/analytics/financial")
+@router.get("/analytics/tournaments/financial", tags=["Analytics"])
 async def get_games_financial_analytics(
     db: AsyncSession = Depends(getdb),
 ):
