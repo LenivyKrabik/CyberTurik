@@ -21,7 +21,7 @@ class TournamentCreateRequest(BaseModel):
     tournament_name: str = Field(..., min_length=3)
     start_date: datetime
     status: TournamentStatus = TournamentStatus.PLANNED
-    prizes: List[PrizeCreate] = Field(..., min_length=1)
+    prizes: List[PrizeCreate] = Field(default_factory=list)
     sponsors: List[SponsorCreate] = Field(default_factory=list)
 
     @field_validator("prizes")
