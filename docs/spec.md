@@ -50,9 +50,9 @@ GET /games - всі відслідковувані ігри
 }
 ```
 
-GET /games/teams/{game_name} - всі команди з дисципліни
+GET /games/teams/{game_id} - всі команди з дисципліни
 
-- Path: `game_name` (str)
+- Path: `game_id` (int)
 - Query: `limit` (int, default 20), `offset` (int, default 0)
 - Output:
 

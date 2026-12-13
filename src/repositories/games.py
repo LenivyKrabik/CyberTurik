@@ -21,13 +21,13 @@ class GamesRepository:
         return res.scalars().all()
 
     @staticmethod
-    async def get_game_teams(db: AsyncSession, game_name: str, limit: int, offset: int):
+    async def get_game_teams(db: AsyncSession, game_id: int, limit: int, offset: int):
         querry = (
             select(Team.team_name, Team.country)
             .select_from(Game)
             .join(GameTeam, Game.game_id == GameTeam.game_id)
             .join(Team, Team.team_id == GameTeam.team_id)
-            .where(Game.game_name == game_name)
+            .where(Game.game_id == game_id)
             .limit(limit)
             .offset(offset)
             )
@@ -46,4 +46,10 @@ class GamesRepository:
         await db.refresh(game)
 
         return game
+
+    @staticmethod
+    async def game_id_exist(db: AsyncSession, id: int):
+        request = select(Game).where(Game.game_id == id)
+        answer = await db.execute(request)
+        return answer.scalar_one_or_none()
     
