@@ -50,12 +50,6 @@ class TournamentService:
                     detail="Для старту потрібно мінімум 2 зареєстровані команди",
                 )
 
-            if await self.repo.count_prizes(tournament_id) < 1:
-                raise HTTPException(
-                    status_code=400,
-                    detail="У турніру має бути хоча б один приз",
-                )
-
             tournament.status = TournamentStatus.HAPPENING
 
         return {
@@ -85,17 +79,18 @@ class TournamentService:
 
         return {"deleted_tournament_id": tournament_id}
 
-    async def list_by_game(
-        self, game_id: int, tournament_status: TournamentStatus, limit: int, offset: int
-    ):
-        return await self.repo.get_by_game_and_status(
-            game_id, tournament_status, limit, offset
-        )
-
     async def search_tournaments(
-        self, query: Optional[str], date_from: Optional[datetime], limit: int, offset: int
+        self,
+        query: Optional[str],
+        game_id: Optional[int],
+        tournament_status: Optional[TournamentStatus],
+        date_from: Optional[datetime],
+        limit: int,
+        offset: int,
     ):
-        return await self.repo.search_tournaments(query, date_from, limit, offset)
+        return await self.repo.search_tournaments(
+            query, game_id, tournament_status, date_from, limit, offset
+        )
 
     async def get_financial_analytics(self):
         return await self.repo.get_games_financial_analytics()
