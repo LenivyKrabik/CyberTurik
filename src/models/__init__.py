@@ -11,3 +11,4 @@ from models.Team import Team
 from models.TeamPlayer import TeamPlayer
 from models.Tournament import Tournament
 from models.TournamentParticipation import TournamentParticipation
+from models.ApiKey import ApiKey
