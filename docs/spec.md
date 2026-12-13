@@ -36,9 +36,57 @@ POST /teams/{team_name}/newGame - додати гру команді
 
 GET /games - всі відслідковувані ігри
 
+- Query: `name` (str, optional), `genre` (GameGenre, optional), `limit` (int, default 20), `offset` (int, default 0)
+- Output:
+
+```JSON
+{
+  "games" : [
+    {
+      "game_id" : "int",
+      "game_genre": "GameGenre"
+    }
+  ]
+}
+```
+
 GET /games/teams/{game_name} - всі команди з дисципліни
 
+- Path: `game_name` (str)
+- Query: `limit` (int, default 20), `offset` (int, default 0)
+- Output:
+
+```JSON
+{
+  "teams" : [
+    {
+      "team_name": "srt",
+      "country": "CountryEnum"
+    }
+  ]
+}
+```
+
 POST /games/new - додати нову відслідковуєму гру
+
+- Input:
+
+```JSON
+{
+  "game_name" : "str",
+  "game_genre" : "GameGenre"
+}
+```
+
+- Output:
+
+```JSON
+{
+  "game_id" : "int",
+  "game_name" : "str",
+  "game_genre" : "GameGenre"
+}
+```
 
 ## /tournaments
 
