@@ -1,20 +1,13 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
-from dbService import getdb, SessionLocal
-from contextlib import asynccontextmanager
+from dbService import getdb
 
 from services.games_service import GamesService, GameGenre
 from schemas.games import CreateGameIn, CreateGameOut
 
-games_service = None
-@asynccontextmanager
-async def lifespan(router: APIRouter):
-    global games_service
-    async with SessionLocal() as db:
-        games_service = await GamesService.create(db)
-    yield
+games_service = GamesService()
 
-router = APIRouter(prefix="/games", tags=["Games"], lifespan=lifespan)
+router = APIRouter(prefix="/games", tags=["Games"])
 
 @router.get("/")
 async def getGames(
