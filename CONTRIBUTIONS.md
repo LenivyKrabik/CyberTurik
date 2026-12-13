@@ -7,7 +7,12 @@
 
 ## Драшпуль Олександр:
 
--
+- Реалізував ендпоінти:
+  - `POST /tournaments/`
+  - `PATCH /tournaments/{tournament_id}/start`
+  - `DELETE /tournaments/{tournament_id}`
+  - `GET /tournaments/by-game/{game_id}`, `GET /tournaments/search`
+  - `GET /tournaments/analytics/financial`
 
 ## Колодій Олександр:
 
