@@ -10,8 +10,8 @@ class GamesService:
         answer = await GamesRepository.search_games(db, name, genre, limit, offset)
         return answer
 
-    async def get_game_teams(self, db: AsyncSession, game_name: str, limit: int = 20, offset: int = 0):
-        answer = await GamesRepository.get_game_teams(db, game_name, limit, offset)
+    async def get_game_teams(self, db: AsyncSession, game_id: int, limit: int = 20, offset: int = 0):
+        answer = await GamesRepository.get_game_teams(db, game_id, limit, offset)
         return answer
 
     async def create_game(self, db: AsyncSession, game_data: CreateGameIn):
