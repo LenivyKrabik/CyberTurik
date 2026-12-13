@@ -3,13 +3,15 @@ import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy import text
 
 from os import getenv
 from dotenv import load_dotenv
 
-from src.main import app
-from src.dbService import getdb
+from main import app
+from dbService import getdb
 from models import Base
+from test.mock_data import mock_data_sql
 
 @pytest_asyncio.fixture
 async def db_session():
@@ -17,6 +19,16 @@ async def db_session():
     DATABASE_URL = getenv("TEST_DATABASE_URL")
 
     engine = create_async_engine(DATABASE_URL, echo=False)
+    async with engine.begin() as conn:
+        # Make db schema
+        await conn.run_sync(Base.metadata.create_all)
+        # Make some mock data
+        for x in mock_data_sql.split(";"):
+            request = x.strip()
+            if request:
+                request = text(request)
+                await conn.execute(request) 
+        await conn.commit()
     SessionLocal = sessionmaker(
         bind = engine,
         class_ = AsyncSession,
