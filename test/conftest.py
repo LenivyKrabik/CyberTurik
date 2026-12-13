@@ -14,7 +14,7 @@ from models import Base
 from test.mock_data import mock_data_sql
 
 @pytest_asyncio.fixture
-async def db_session():
+async def db():
     load_dotenv()
     DATABASE_URL = getenv("TEST_DATABASE_URL")
 
@@ -42,9 +42,9 @@ async def db_session():
     await engine.dispose()
 
 @pytest_asyncio.fixture
-async def client(db_session: AsyncSession):
+async def client(db: AsyncSession):
     async def override_getdb():
-        yield db_session
+        yield db
 
     app.dependency_overrides[getdb] = override_getdb
 
