@@ -20,7 +20,7 @@ class GamesService:
             raise HTTPException(status_code=404, detail="Гра не існує")
         answer = await GamesRepository.get_game_teams(db, game_id, limit, offset)
         if len(answer)==0:
-            raise HTTPException(status_code=400, detail="Завелкий offset")
+            raise HTTPException(status_code=406, detail="Завелкий offset")
         return answer
 
     async def create_game(self, db: AsyncSession, game_data: CreateGameIn):

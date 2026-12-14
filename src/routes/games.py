@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from dbService import getdb
 from typing import Annotated
+from uuid import UUID
 from services.games_service import GamesService, GameGenre
 from schemas.games import CreateGameIn, CreateGameOut
 from services.rights_checker import check_admin_rights
@@ -14,8 +15,8 @@ router = APIRouter(prefix="/games", tags=["Games"])
 async def getGames(
     name: str = "",
     genre: GameGenre | None = None,
-    limit: int = 20,
-    offset: int = 0,
+    limit: Annotated[int, Query(gt=0, le=10000)] = 20,
+    offset: Annotated[int, Query(gt=0, le=10000)] = 0,
     db: AsyncSession = Depends(getdb)
     ):
     return {"games" : await games_service.search_games(db, name, genre, limit, offset)}
@@ -23,8 +24,8 @@ async def getGames(
 @router.get("/teams/{game_id}")
 async def getGameTeams(
     game_id: int,
-    limit: int = 20,
-    offset: int = 0,
+    limit: Annotated[int, Query(gt=0, le=10000)] = 20,
+    offset: Annotated[int, Query(gt=0, le=10000)] = 0,
     db: AsyncSession = Depends(getdb)
     ):
     return {"teams" : await games_service.get_game_teams(db, game_id, limit, offset)}
@@ -32,7 +33,7 @@ async def getGameTeams(
 @router.post("/new", response_model=CreateGameOut)
 async def addNewGame(
     game_data: CreateGameIn,
-    x_api_key: Annotated[str | None, Header()] = None,
+    x_api_key: Annotated[UUID | None, Header()] = None,
     db: AsyncSession = Depends(getdb)
 ):
     await check_admin_rights(db, x_api_key)
