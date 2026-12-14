@@ -60,6 +60,7 @@ GET /games/teams/{game_id} - всі команди з дисципліни
 {
   "teams" : [
     {
+      "team_id": "int",
       "team_name": "srt",
       "country": "CountryEnum"
     }
@@ -67,7 +68,7 @@ GET /games/teams/{game_id} - всі команди з дисципліни
 }
 ```
 
-POST /games/new - додати нову відслідковуєму гру
+POST /games/new - додати нову відслідковуєму гру (Вимагає прав адміна)
 
 - Input:
 
