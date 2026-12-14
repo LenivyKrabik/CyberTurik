@@ -2,3 +2,4 @@ __pycache__
 .env
 .vscode
 docs/tutorials
+.pytest_cache

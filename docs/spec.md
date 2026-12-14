@@ -36,9 +36,58 @@ POST /teams/{team_name}/newGame - додати гру команді
 
 GET /games - всі відслідковувані ігри
 
-GET /games/teams/{game_name} - всі команди з дисципліни
+- Query: `name` (str, optional), `genre` (GameGenre, optional), `limit` (int, default 20), `offset` (int, default 0)
+- Output:
 
-POST /games/new - додати нову відслідковуєму гру
+```JSON
+{
+  "games" : [
+    {
+      "game_id" : "int",
+      "game_genre": "GameGenre"
+    }
+  ]
+}
+```
+
+GET /games/teams/{game_id} - всі команди з дисципліни
+
+- Path: `game_id` (int)
+- Query: `limit` (int, default 20), `offset` (int, default 0)
+- Output:
+
+```JSON
+{
+  "teams" : [
+    {
+      "team_id": "int",
+      "team_name": "srt",
+      "country": "CountryEnum"
+    }
+  ]
+}
+```
+
+POST /games/new - додати нову відслідковуєму гру (Вимагає прав адміна)
+
+- Input:
+
+```JSON
+{
+  "game_name" : "str",
+  "game_genre" : "GameGenre"
+}
+```
+
+- Output:
+
+```JSON
+{
+  "game_id" : "int",
+  "game_name" : "str",
+  "game_genre" : "GameGenre"
+}
+```
 
 ## /tournaments
 
@@ -49,6 +98,32 @@ GET /tournaments/{tournament_id}/teams - лише команди учасник�
 
 GET /tournaments/active - активні турніри
 GET /tournaments/active/{game_name} - активні турніри по грі
+
+GET /tournaments/by-game/{game_id} - турніри за ID гри та статусом
+
+- Path: `game_id` (int)
+- Query: `status` (TournamentStatus, default `planned`), `limit` (int, default 20), `offset` (int, default 0)
+- Output: список турнірів із назвою гри та організатора
+
+GET /tournaments/search - пошук турнірів за назвою та датою старту
+
+- Query: `q` (str, обов'язковий пошуковий рядок), `date_from` (datetime, опціонально), `limit` (int, default 20), `offset` (int, default 0)
+- Output: відсортований список знайдених турнірів з організатором
+
+POST /tournaments/ - створити турнір разом із призовим фондом та спонсорами в одній транзакції
+
+- Input (JSON): `game_id`, `orginizer_id`, `tournament_name`, `start_date`, `status`, масив `prizes` (`place`, `prize`), масив `sponsors` (`sponsor_name`, `budget`)
+- Output: створений турнір із підвантаженими списками `prizes` та `sponsors` (201 Created)
+
+PATCH /tournaments/{tournament_id}/start - запустити турнір (зміна статусу на `happening` з блокуванням `FOR UPDATE` та перевіркою наявності >= 2 команд і >= 1 призу)
+
+- Path: `tournament_id` (int)
+- Output: `{"tournament_id": int, "status": "happening"}`
+
+DELETE /tournaments/{tournament_id} - жорстке видалення скасованого (`cancelled`) турніру без зіграних матчів із каскадним очищенням призів, спонсорів та заявок
+
+- Path: `tournament_id` (int)
+- Output: `{"deleted_tournament_id": int}`
 
 POST /tournaments/new - новйи турнір
 POST /tournaments/{tournament_id}/newMatch - новий матч між командами
@@ -78,6 +153,7 @@ PATCH /sponsors/{sponsor_id}/budget - оновити бюджет спонсор
 
 ## /analitics
 
-Ось туто треба придумати і позаписувати якоїсь складної шляпи
+GET /tournaments/analytics/financial - фінансовий рейтинг ігор за обсягом спонсорських бюджетів, кількістю команд-учасниць та часткою ринку (CTE + віконні функції `DENSE_RANK`, `SUM() OVER()`) (Реалізовано: Драшпуль Олександр)
 
-GET /analitics
+- Input: без параметрів
+- Output: список ігор із полями `game_id`, `game_name`, `game_genre`, `tournaments_count`, `total_participating_teams`, `total_sponsor_budget`, `avg_sponsorship_size`, `budget_rank`, `market_share_percent`
