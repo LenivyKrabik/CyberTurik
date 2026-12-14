@@ -19,6 +19,7 @@ def pg_enum(enum_cls, pg_type_name: str):
     return SAEnum(
         enum_cls,
         name=pg_type_name,
+        metadata=Base.metadata,
         values_callable=lambda obj: [e.value for e in obj],
-        create_type=False
+        create_type=True,
     )
