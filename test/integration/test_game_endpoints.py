@@ -131,9 +131,9 @@ async def test_game_teams(client: AsyncClient, db:AsyncSession):
 
     assert response.status_code == 200
     obj = {
-        "game_team_id" : game_team.game_team_id,
-        "game_id" : game_team.game_id,
-        "team_id" : game_team.team_id
+        "team_id" : team.team_id,
+        "team_name" : team.team_name,
+        "country" : team.country
     }
     assert obj in response.json()["teams"]
 
