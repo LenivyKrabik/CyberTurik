@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.Tournament import TournamentStatus
 from repositories.tournament_repository import TournamentRepository
-from schemas.tournament import TournamentCreateRequest
+from schemas.tournament import TournamentCreateRequest,TournamentAndOrginizerCreate
 
 
 class TournamentService:
@@ -94,3 +94,12 @@ class TournamentService:
 
     async def get_financial_analytics(self):
         return await self.repo.get_games_financial_analytics()
+
+    async def create_with_orginizer(self,db:AsyncSession,data:TournamentAndOrginizerCreate):
+        try:
+            org,tour=await self.repo.create_with_orginizer(db,data)
+            await db.commit()
+        except IntegrityError as e:
+            db.rollback()
+            raise HTTPException(status_code=409) from e
+        return org,tour

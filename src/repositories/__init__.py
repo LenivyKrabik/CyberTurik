@@ -1,1 +1,3 @@
-
+from games import GamesRepository
+from sponsor import SponsorRepository
+from tournament_repository import TournamentRepository

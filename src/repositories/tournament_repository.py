@@ -11,7 +11,7 @@ from models.Game import Game
 from models.Orginizer import Orginizer
 from models.TournamentParticipation import TournamentParticipation
 from models.GameMatch import GameMatch, MatchStatus
-from schemas.tournament import TournamentCreateRequest
+from schemas.tournament import TournamentCreateRequest, TournamentAndOrginizerCreate
 
 
 class TournamentRepository:
@@ -165,3 +165,20 @@ class TournamentRepository:
         """)
         res = await self.db.execute(sql)
         return res.mappings().all()
+
+    async def create_with_orginizer(db:AsyncSession,data:TournamentAndOrginizerCreate):
+        new_org=Orginizer(
+            orginizer_name:data.orginizer_name
+        )
+        db.add(new_org)
+        await db.flush()
+        new_t=Tournament(
+            orginizer_id=new_org.orginizer_id,
+            game_id=data.game_id,
+            tournament_name=data.tournament_name,
+            start_date=data.start_date,
+            status=data.status
+        )
+        db.add(new_t)
+        await db.flush()
+        return new_org,new_t

@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from dbService import getdb
 from models.Tournament import TournamentStatus
-from schemas.tournament import TournamentCreateRequest, TournamentFullResponse
+from schemas.tournament import TournamentCreateRequest, TournamentFullResponse, TournamentAndOrginizerCreate
 from services.tournament_service import TournamentService
 
 router = APIRouter()
@@ -60,3 +60,7 @@ async def get_games_financial_analytics(
     db: AsyncSession = Depends(getdb),
 ):
     return await TournamentService(db).get_financial_analytics()
+
+@router.post("/tournaments/newAndOrginizer")
+async def createOrgAndTour(data:TournamentAndOrginizerCreate,db:AsyncSession=Depends(getdb)):
+    return await TournamentService(db).create_with_orginizer(db,data)
