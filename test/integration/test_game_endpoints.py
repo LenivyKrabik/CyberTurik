@@ -6,6 +6,8 @@ from sqlalchemy import select, func
 from test.create_test_entries import *
 from test.orm_obj_to_dict import *
 
+fake_api_key = "56e3eac6-38ca-6767-87b1-58c1b52d2f05"
+
 async def test_new_game_authorized(client: AsyncClient, db:AsyncSession):
     api_key = await create_admin_api_key(db)
     response = await client.post("/games/new",
@@ -42,7 +44,7 @@ async def test_new_game_not_real_api_key(client: AsyncClient, db:AsyncSession):
                         "game_name":"Test Game",
                         "game_genre": "other"
                         },
-                    headers={"x-api-key":"56e3eac6-38ca-4b4c-87b1-58c1b52d2f05"}
+                    headers={"x-api-key":fake_api_key}
                     )
     assert response.status_code == 403
     
