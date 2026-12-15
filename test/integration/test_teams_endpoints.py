@@ -308,7 +308,7 @@ async def test_create_team_no_api_key(client: AsyncClient, db:AsyncSession):
                 }
             )
 
-    assert response.status_code == 403
+    assert response.status_code == 401
     await db.rollback()
 
 async def test_create_team_fake_api_key(client: AsyncClient, db:AsyncSession):
@@ -468,7 +468,7 @@ async def test_create_game_team_no_api_key(client: AsyncClient, db:AsyncSession)
                                      }]
                                  })
 
-    assert response.status_code == 403
+    assert response.status_code == 401
     await db.rollback()
 
 async def test_create_game_team_fake_api_key(client: AsyncClient, db:AsyncSession):
@@ -490,6 +490,29 @@ async def test_create_game_team_fake_api_key(client: AsyncClient, db:AsyncSessio
                                      }]
                                  },
                                  headers={"x-api-key":fake_api_key})
+
+    assert response.status_code == 403
+    await db.rollback()
+
+async def test_create_game_team_no_rights(client: AsyncClient, db:AsyncSession):
+    p1 = await create_test_player(db, "Test1")
+    p2 = await create_test_player(db, "Test2")
+    t = await create_test_team(db)
+    g= await create_test_game(db)
+    api_key = await create_regular_api_key(db)
+    response = await client.post(f"/teams/{t.team_id}/newGame",
+                                 json={
+                                     "game_id" : g.game_id,
+                                     "players" : [{
+                                         "player_id" : p1.player_id,
+                                     },
+                                     {
+                                         "player_id" : p2.player_id,
+                                         "role" : "Captain",
+                                         "join_date" : str(date(2022, 6, 9))
+                                     }]
+                                 },
+                                 headers={"x-api-key":api_key})
 
     assert response.status_code == 403
     await db.rollback()

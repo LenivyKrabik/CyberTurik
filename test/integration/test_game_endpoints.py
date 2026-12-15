@@ -33,7 +33,7 @@ async def test_new_game_no_api_key(client: AsyncClient, db:AsyncSession):
                         "game_genre": "other"
                         }
                     )
-    assert response.status_code == 403
+    assert response.status_code == 401
 
 async def test_new_game_not_real_api_key(client: AsyncClient, db:AsyncSession):
     api_key = await create_regular_api_key(db)
@@ -42,7 +42,7 @@ async def test_new_game_not_real_api_key(client: AsyncClient, db:AsyncSession):
                         "game_name":"Test Game",
                         "game_genre": "other"
                         },
-                    headers={"x-api_key":"56e3eac6-38ca-4b4c-87b1-58c1b52d2f05"}
+                    headers={"x-api-key":"56e3eac6-38ca-4b4c-87b1-58c1b52d2f05"}
                     )
     assert response.status_code == 403
     
