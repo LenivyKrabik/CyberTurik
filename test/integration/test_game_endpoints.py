@@ -56,6 +56,8 @@ async def test_new_game_not_api_key(client: AsyncClient, db:AsyncSession):
                     )
     assert response.status_code == 422
 
+    await db.rollback()
+
 async def test_new_game_repeating(client: AsyncClient, db:AsyncSession):
     test_game = await create_test_game(db, "Test Game", "other")
     api_key = await create_admin_api_key(db)
