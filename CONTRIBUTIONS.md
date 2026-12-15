@@ -6,10 +6,15 @@
 - Поставив SQLAlchemy з роз'ясненнями в його роботі для команди
 - Зробив Api систему та перевірку доступу
 - Зробив систему для тестування
-- Реалізував шляхи:
+- Реалізував ендпоінти:
   - `GET /games`
   - `GET /games/teams/{game_name}`
   - `POST /games/new`
+  - `GET /teams`
+  - `GET /teams/{team_id}`
+  - `GET /teams/{team_id}/{game_id}`
+  - `POST /teams/new`
+  - `POST /teams/{team_id}/newGame`
 
 ## Драшпуль Олександр:
 
