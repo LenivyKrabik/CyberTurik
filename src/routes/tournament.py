@@ -1,11 +1,13 @@
 from datetime import datetime
-from typing import Optional
-from fastapi import APIRouter, Depends, Query, status
+from typing import Annotated, Optional
+from uuid import UUID
+from fastapi import APIRouter, Depends, Header, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from dbService import getdb
 from models.Tournament import TournamentStatus
 from schemas.tournament import TournamentCreateRequest, TournamentFullResponse
+from services.rights_checker import check_admin_rights
 from services.tournament_service import TournamentService
 
 router = APIRouter()
@@ -19,24 +21,30 @@ router = APIRouter()
 )
 async def create_tournament(
     payload: TournamentCreateRequest,
+    x_api_key: Annotated[UUID | None, Header()] = None,
     db: AsyncSession = Depends(getdb),
 ):
+    await check_admin_rights(db, x_api_key)
     return await TournamentService(db).create_tournament(payload)
 
 
 @router.patch("/tournaments/{tournament_id}/start", tags=["Tournaments"])
 async def start_tournament(
     tournament_id: int,
+    x_api_key: Annotated[UUID | None, Header()] = None,
     db: AsyncSession = Depends(getdb),
 ):
+    await check_admin_rights(db, x_api_key)
     return await TournamentService(db).start_tournament(tournament_id)
 
 
 @router.delete("/tournaments/{tournament_id}", tags=["Tournaments"])
 async def delete_tournament(
     tournament_id: int,
+    x_api_key: Annotated[UUID | None, Header()] = None,
     db: AsyncSession = Depends(getdb),
 ):
+    await check_admin_rights(db, x_api_key)
     return await TournamentService(db).delete_cancelled_tournament(tournament_id)
 
 
