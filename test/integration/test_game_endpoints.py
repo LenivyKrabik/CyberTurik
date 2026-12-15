@@ -67,7 +67,7 @@ async def test_new_game_repeating(client: AsyncClient, db:AsyncSession):
                 headers={"x-api-key":api_key}
                 )
     assert response.status_code == 409
-    assert "гра вже існує" in response.json()["detail"]
+    assert "гра вже існує" in response.json()["detail"].lower()
     await db.rollback()
     
 
