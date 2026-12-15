@@ -26,3 +26,13 @@ class SponsorService:
         except IntegrityError as e:
             db.rollback()
             raise HTTPException(status_code=409) from e
+    async def sponsor_org_analytic(self,db:AsyncSession):
+        sprs=await SponsorRepository.sponsor_org_analytic(db)
+        if len(sprs)==0:
+            raise HTTPException(status_code=404)
+        return sprs
+    async def sponsor_filter(self,db:AsyncSession,min_budget:Decimal,limit:int):
+        sprs=await SponsorRepository.get_sponsor_by_min_budget(db,min_budget,limit)
+        if len(sprs)==0:
+            raise HTTPException(status_code=404)
+        return sprs
