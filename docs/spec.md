@@ -24,13 +24,121 @@ POST /player/{nickname}/demote - понизити гравця з команди
 
 GET /teams - всі команди
 
-GET /teams/{team_name} - інформація про команду
+- Query: `name` (str, optional), `country` (str, optional), `limit` (int, default 20), `offset` (int, default 0)
+- Output:
 
-GET /teams/{team_name}/{game_name} - інформація про команду з дисципліни
-GET /teams/{team_name}/{game_name}/lastActive - остання активність команди у грі
+```JSON
+{
+  "teams" : [
+    {
+      "team_id": "int",
+      "team_name": "str",
+      "team_country": "CountryEnum"
+    }
+  ]
+}
+```
 
-POST /teams/newteam - додати нову команду
-POST /teams/{team_name}/newGame - додати гру команді
+GET /teams/{team_id} - інформація про команду
+
+- Path: `team_id` (int)
+- Output:
+
+```JSON
+{
+  "team_id" : "int",
+  "team_name" : "str",
+  "country" : "CountryEnum",
+  "games" : [
+    {
+      "game_id" : "int",
+      "game_name" : "str",
+      "game_genre" : "GameGenre"
+    }
+  ]
+}
+```
+
+GET /teams/{team_id}/{game_id} - інформація про команду з дисципліни
+
+- Path: `team_id` (int), `game_id` (int)
+- Output:
+
+```JSON
+{
+  "team_id": "int",
+  "team_name": "str",
+  "game_id": "int",
+  "game_name": "str",
+  "players": [
+    {
+      "player_id": "int",
+      "nickname": "str",
+      "role": "RoleEnum",
+      "join_date": "date"
+    }
+  ]
+}
+```
+
+GET /teams/{team_id}/{game_id}/lastActive - остання активність команди у грі
+
+- Path: `game_id` (int)
+- Query: `limit` (int, default 20), `offset` (int, default 0)
+- Input:
+
+```JSON
+{
+
+}
+```
+
+- Output:
+
+```JSON
+{
+
+}
+```
+
+POST /teams/new - додати нову команду (Вимагає прав адміна)
+
+- Input:
+
+```JSON
+{
+  "team_name" : "str",
+  "team_country" : "CountryEnum"
+}
+```
+
+- Output:
+
+```JSON
+{
+  "team_id" : "int",
+  "team_name" : "str",
+  "team_country" : "CountryEnum"
+}
+```
+
+POST /teams/{team_id}/newGame - додати гру команді (Вимагає прав адміна)
+
+- Path: `team_id` (int)
+- Input:
+
+```JSON
+{
+  "game_id" : "int",
+  "players" : [
+    {
+      "player_id" : "int",
+      "role" : "RoleEnum(optional)",
+      "join_date" : "date(optional)"
+    }
+  ]
+}
+```
 
 ## /games
 

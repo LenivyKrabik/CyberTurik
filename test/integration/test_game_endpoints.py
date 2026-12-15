@@ -4,13 +4,7 @@ from models.Game import Game
 from sqlalchemy import select, func
 
 from test.create_test_entries import *
-
-def game_obj_to_dict(obj:Game):
-    return{
-        "game_id":obj.game_id,
-        "game_name":obj.game_name,
-        "game_genre":obj.game_genre
-    }
+from test.orm_obj_to_dict import *
 
 async def test_new_game_authorized(client: AsyncClient, db:AsyncSession):
     api_key = await create_admin_api_key(db)
