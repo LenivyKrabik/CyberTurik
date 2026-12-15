@@ -21,6 +21,7 @@ class TournamentService:
                 detail="Дата початку турніру має бути в майбутньому",
             )
         try:
+            data.tournament_name = data.tournament_name.strip()
             async with self.db.begin():
                 return await self.repo.create_with_prizes_and_sponsors(data)
         except IntegrityError as e:

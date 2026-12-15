@@ -24,6 +24,7 @@ class GamesService:
         return answer
 
     async def create_game(self, db: AsyncSession, game_data: CreateGameIn):
+        game_data.game_name = game_data.game_name.strip()
         try:
             game = await GamesRepository.create_game(db, game_data)
         except IntegrityError as e:
