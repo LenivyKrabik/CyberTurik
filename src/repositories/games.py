@@ -52,4 +52,10 @@ class GamesRepository:
         request = select(Game).where(Game.game_id == id)
         answer = await db.execute(request)
         return answer.scalar_one_or_none()
+
+    @staticmethod
+    async def game_name_exist(db: AsyncSession, name: str):
+        request = select(Game).where(Game.game_name == name)
+        answer = await db.execute(request)
+        return answer.scalar_one_or_none()
     
