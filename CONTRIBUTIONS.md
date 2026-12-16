@@ -15,6 +15,16 @@
   - `GET /teams/{team_id}/{game_id}`
   - `POST /teams/new`
   - `POST /teams/{team_id}/newGame`
+  - `GET /players`
+  - `GET /players/{player_id}`
+  - `POST /players/new`
+  - `POST /players/{player_id}/retire`
+  - `POST /players/{player_id}/joinTeam`
+  - `POST /players/{player_id}/leaveTeam`
+  - `PATCH /players/{player_id}/changeTeam `
+  - `PATCH /player/{player_id}/promote`
+  - `PATCH /player/{player_id}/demote`
+  - `DELETE /player/{player_id}`
 
 ## Драшпуль Олександр:
 
