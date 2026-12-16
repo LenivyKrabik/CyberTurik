@@ -38,3 +38,39 @@ SELECT
     ) AS market_share_percent
 FROM game_financials
 ORDER BY budget_rank ASC, total_participating_teams DESC;
+```
+
+
+### Запит: Остання активність команди у грі
+
+**Бізнес-питання:**
+Яка дата останнього матчу конкретної команди у конкретній грі?
+
+**SQL-запит:**
+```sql
+SELECT
+    game_team.game_team_id,
+    team.team_id,
+    team.team_name,
+    game.game_id,
+    game.game_name,
+    MAX(game_match.match_date) AS last_active
+FROM game_team
+JOIN team ON team.team_id = game_team.team_id
+JOIN game ON game.game_id = game_team.game_id
+LEFT OUTER JOIN match_participant ON match_participant.game_team_id = game_team.game_team_id
+LEFT OUTER JOIN game_match ON game_match.game_match_id = match_participant.game_match_id
+WHERE game_team.team_id = :team_id AND game_team.game_id = :game_id
+GROUP BY game_team.game_team_id, team.team_id, team.team_name, game.game_id, game.game_name;
+```
+
+Пояснення:
+- JOIN таблиць `game_team`, `team`, `game`, `match_participant` та `game_match` (4 JOIN-и)
+- Агрегатна функція `MAX(game_match.match_date)` для визначення дати останнього матчу
+- Групування за ідентифікаторами та назвами команди й гри
+- Фільтрація за `team_id` та `game_id`
+
+Приклад виводу:
+| game_id | game_name | team_id | team_name | last_active |
+|---------|-----------|---------|-----------|-------------|
+| 1 | Counter-Strike 2 | 2 | NAVI | 2026-03-15 |
