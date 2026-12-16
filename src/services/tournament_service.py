@@ -22,36 +22,38 @@ class TournamentService:
             )
         try:
             data.tournament_name = data.tournament_name.strip()
-            async with self.db.begin():
-                return await self.repo.create_with_prizes_and_sponsors(data)
+            tournament = await self.repo.create_with_prizes_and_sponsors(data)
+            await self.db.commit()
+            return tournament
         except IntegrityError as e:
+            await self.db.rollback()
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Невірний game_id або orginizer_id",
             ) from e
 
     async def start_tournament(self, tournament_id: int):
-        async with self.db.begin():
-            tournament = await self.repo.get_by_id_for_update(tournament_id)
-            if not tournament:
-                raise HTTPException(status_code=404, detail="Турнір не знайдено")
+        tournament = await self.repo.get_by_id_for_update(tournament_id)
+        if not tournament:
+            raise HTTPException(status_code=404, detail="Турнір не знайдено")
 
-            if tournament.status not in (
-                TournamentStatus.PLANNED,
-                TournamentStatus.IN_WORKS,
-            ):
-                raise HTTPException(
-                    status_code=409,
-                    detail=f"Неможливо запустити турнір зі статусом '{tournament.status.value}'",
-                )
+        if tournament.status not in (
+            TournamentStatus.PLANNED,
+            TournamentStatus.IN_WORKS,
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail=f"Неможливо запустити турнір зі статусом '{tournament.status.value}'",
+            )
 
-            if await self.repo.count_participants(tournament_id) < 2:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Для старту потрібно мінімум 2 зареєстровані команди",
-                )
+        if await self.repo.count_participants(tournament_id) < 2:
+            raise HTTPException(
+                status_code=400,
+                detail="Для старту потрібно мінімум 2 зареєстровані команди",
+            )
 
-            tournament.status = TournamentStatus.HAPPENING
+        tournament.status = TournamentStatus.HAPPENING
+        await self.db.commit()
 
         return {
             "tournament_id": tournament.tournament_id,
@@ -59,24 +61,24 @@ class TournamentService:
         }
 
     async def delete_cancelled_tournament(self, tournament_id: int):
-        async with self.db.begin():
-            tournament = await self.repo.get_by_id_for_update(tournament_id)
-            if not tournament:
-                raise HTTPException(status_code=404, detail="Турнір не знайдено")
+        tournament = await self.repo.get_by_id_for_update(tournament_id)
+        if not tournament:
+            raise HTTPException(status_code=404, detail="Турнір не знайдено")
 
-            if tournament.status != TournamentStatus.CANCELLED:
-                raise HTTPException(
-                    status_code=409,
-                    detail="Видаляти можна лише скасовані турніри (cancelled)",
-                )
+        if tournament.status != TournamentStatus.CANCELLED:
+            raise HTTPException(
+                status_code=409,
+                detail="Видаляти можна лише скасовані турніри (cancelled)",
+            )
 
-            if await self.repo.count_finished_matches(tournament_id) > 0:
-                raise HTTPException(
-                    status_code=409,
-                    detail="Неможливо видалити турнір із завершеними матчами",
-                )
+        if await self.repo.count_finished_matches(tournament_id) > 0:
+            raise HTTPException(
+                status_code=409,
+                detail="Неможливо видалити турнір із завершеними матчами",
+            )
 
-            await self.repo.hard_delete(tournament_id)
+        await self.repo.hard_delete(tournament_id)
+        await self.db.commit()
 
         return {"deleted_tournament_id": tournament_id}
 
