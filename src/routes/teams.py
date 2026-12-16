@@ -29,6 +29,14 @@ async def getInfo(
     ):
     return await teams_service.get_team_info(db, team_id)
 
+@router.get("/{team_id}/{game_id}/lastActive")
+async def getGameTeamLastActive(
+    team_id: int,
+    game_id: int,
+    db: AsyncSession = Depends(getdb)
+    ):
+    return await teams_service.get_last_active(db, team_id, game_id)
+
 @router.get("/{team_id}/{game_id}")
 async def getGameTeamInfo(
     team_id: int,

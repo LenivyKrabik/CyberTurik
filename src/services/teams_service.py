@@ -108,5 +108,15 @@ class TeamsService:
 
         await TeamsRepository.create_game_team(db, team_id, game_team_data)
         return
-        
-        
+
+    async def get_last_active(self, db: AsyncSession, team_id: int, game_id: int):
+        row = await TeamsRepository.get_last_active(db, team_id, game_id)
+        if not row:
+            raise HTTPException(status_code=404, detail="Команди не існує або гри не існує")
+        return {
+            "game_id": row.game_id,
+            "game_name": row.game_name,
+            "team_id": row.team_id,
+            "team_name": row.team_name,
+            "last_active": row.last_active.date() if row.last_active else None
+        }

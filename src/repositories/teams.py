@@ -1,12 +1,14 @@
 from models.Team import Team
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, func
 from models.Base import CountryEnum
 from models.GameTeam import GameTeam
 from models.Game import Game
 from models.TeamPlayer import TeamPlayer
 from models.Player import Player
 from schemas.teams import CreateTeamIn, NewTeamGameIn
+from models import MatchParticipant, GameMatch
+from datetime import date
 
 
 class TeamsRepository:
@@ -101,3 +103,52 @@ class TeamsRepository:
         query = select(GameTeam).where(GameTeam.team_id == team_id, GameTeam.game_id == game_id)
         res = await db.execute(query)
         return res.scalar_one_or_none()
+
+    @staticmethod
+    async def get_last_active(db: AsyncSession, team_id: int, game_id: int):
+        query = (
+            select(
+                GameTeam.game_team_id,
+                Team.team_id,
+                Team.team_name,
+                Game.game_id,
+                Game.game_name,
+                func.max(GameMatch.match_date).label("last_active")
+            )
+            .join(Team, Team.team_id == GameTeam.team_id)
+            .join(Game, Game.game_id == GameTeam.game_id)
+            .outerjoin(MatchParticipant, MatchParticipant.game_team_id == GameTeam.game_team_id)
+            .outerjoin(GameMatch, GameMatch.game_match_id == MatchParticipant.game_match_id)
+            .where(GameTeam.team_id == team_id, GameTeam.game_id == game_id)
+            .group_by(GameTeam.game_team_id, Team.team_id, Team.team_name, Game.game_id, Game.game_name)
+        )
+        res = await db.execute(query)
+        return res.first()
+
+    @staticmethod
+    async def get_team_and_game_names(db: AsyncSession, team_id: int, game_id: int):
+        query = (
+            select(Team.team_name, Game.game_name)
+            .select_from(GameTeam)
+            .join(Team, Team.team_id == GameTeam.team_id)
+            .join(Game, Game.game_id == GameTeam.game_id)
+            .where(GameTeam.team_id == team_id, GameTeam.game_id == game_id)
+        )
+        res = await db.execute(query)
+        return res.first()
+
+    @staticmethod
+    async def set_leave_date_for_player(db: AsyncSession, tp: TeamPlayer):
+        tp.leave_date = date.today()
+        await db.commit()
+
+    @staticmethod
+    async def pass_capitan(db: AsyncSession, tp1: TeamPlayer, tp2: TeamPlayer):
+        tp1.team_role = "Player"
+        tp2.team_role = "Captain"
+        await db.commit()
+
+    @staticmethod
+    async def demote_player(db: AsyncSession, tp: TeamPlayer):
+        tp.team_role = "Player"
+        await db.commit()
