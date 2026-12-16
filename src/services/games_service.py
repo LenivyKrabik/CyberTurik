@@ -30,5 +30,11 @@ class GamesService:
             raise HTTPException(status_code=409, detail="Гра вже існує")
         game = await GamesRepository.create_game(db, game_data)
         return game
+
+    async def get_game_info(self, db: AsyncSession, game_id: int):
+        game = await GamesRepository.game_id_exist(db, game_id)
+        if game is None:
+            raise HTTPException(status_code=404, detail="Гри не існує")
+        return game
             
         
