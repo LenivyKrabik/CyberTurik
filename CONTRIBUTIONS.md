@@ -25,6 +25,12 @@
   - `PATCH /player/{player_id}/promote`
   - `PATCH /player/{player_id}/demote`
   - `DELETE /player/{player_id}`
+  - `GET /matches/{match_id}`
+  - `POST /matches/new`
+  - `PATCH /matches/{match_id}/start`
+  - `POST /matches/{match_id}/winner`
+  - `PATCH /matches/{match_id}/cancel`
+  - `GET /analytics/games/activity`
 
 ## Драшпуль Олександр:
 

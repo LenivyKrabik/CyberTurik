@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from models import *
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 async def create_test_game(db: AsyncSession,
                            game_name: str = "Test Game",
@@ -107,6 +107,65 @@ async def create_test_orginizer(
     await db.flush()
     await db.refresh(org)
     return org
+
+
+async def create_test_tournament(
+    db: AsyncSession,
+    game_id: int,
+    orginizer_id: int,
+    tournament_name: str = "Test Tournament",
+    start_date: datetime | None = None,
+    status: TournamentStatus = TournamentStatus.PLANNED,
+):
+    if start_date is None:
+        start_date = datetime.now(timezone.utc) + timedelta(days=1)
+    tournament = Tournament(
+        game_id=game_id,
+        orginizer_id=orginizer_id,
+        tournament_name=tournament_name,
+        start_date=start_date,
+        status=status,
+    )
+    db.add(tournament)
+    await db.flush()
+    await db.refresh(tournament)
+    return tournament
+
+
+async def create_test_game_match(
+    db: AsyncSession,
+    tournament_id: int,
+    status: MatchStatus = MatchStatus.PLANNED,
+    match_date: datetime | None = None,
+):
+    if match_date is None:
+        match_date = datetime.now(timezone.utc) + timedelta(days=1)
+    match = GameMatch(
+        tournament_id=tournament_id,
+        status=status,
+        match_date=match_date,
+    )
+    db.add(match)
+    await db.flush()
+    await db.refresh(match)
+    return match
+
+
+async def create_test_match_participant(
+    db: AsyncSession,
+    game_match_id: int,
+    game_team_id: int,
+    is_winner: bool | None = None,
+):
+    participant = MatchParticipant(
+        game_match_id=game_match_id,
+        game_team_id=game_team_id,
+        is_winner=is_winner,
+    )
+    db.add(participant)
+    await db.flush()
+    await db.refresh(participant)
+    return participant
 
 async def create_test_sponsor(
     db:AsyncSession,
