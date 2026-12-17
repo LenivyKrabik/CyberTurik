@@ -70,3 +70,12 @@ async def get_games_financial_analytics(
     db: AsyncSession = Depends(getdb),
 ):
     return await tournament_service.get_financial_analytics(db)
+
+@router.post("/tournaments/newAndOrginizer")
+async def createOrgAndTour(
+    data:TournamentAndOrginizerCreate,
+    x_api_key: Annotated[UUID | None, Header()] = None,
+    db:AsyncSession=Depends(getdb)
+):
+    await check_admin_rights(db,x_api_key)
+    return await TournamentService(db).create_with_orginizer(db,data)

@@ -166,3 +166,19 @@ async def create_test_match_participant(
     await db.flush()
     await db.refresh(participant)
     return participant
+
+async def create_test_sponsor(
+    db:AsyncSession,
+    sponsor_name:str = "Test Sponsor",
+    budget:float = 100000.00,
+    tournament_id:int = 1
+):
+    sponsor=Sponsor(
+        sponsor_name=sponsor_name,
+        budget=budget,
+        tournament_id=tournament_id
+    )
+    db.add(sponsor)
+    await db.flush()
+    await db.refresh(sponsor)
+    return sponsor

@@ -15,6 +15,10 @@ class SponsorCreate(BaseModel):
     budget: Decimal = Field(..., gt=0)
 
 
+class OrginizerCreate(BaseModel):
+    orginizer_name:str=Field(...,min_length=1,max_length=34)
+
+
 class TournamentCreateRequest(BaseModel):
     game_id: int
     orginizer_id: int
@@ -56,3 +60,11 @@ class TournamentFullResponse(BaseModel):
     prizes: List[PrizeResponse]
     sponsors: List[SponsorResponse]
     model_config = {"from_attributes": True}
+
+class TournamentAndOrginizerCreate(BaseModel):
+    orginizer_name: str=Field(...,min_length=1,max_length=100)
+    game_id: int
+    tournament_name: str=Field(...,min_length=3)
+    start_date: datetime
+    status: TournamentStatus=TournamentStatus.PLANNED
+    prize: List[PrizeCreate]=Field(default_factory=list)

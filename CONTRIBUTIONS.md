@@ -43,4 +43,13 @@
 
 ## Колодій Олександр:
 
--
+- Ендпоінти:
+  -`POST /tournament/newAndOrginizer`
+  -`PATCH /sponsor/{sponsor_id}/budget`
+  -`DELETE /sponsor/{sponsor_id}`
+  -`GET /sponsor/analytics/orginizer`
+  -`GET /orginizers`
+  -`GET /orginizers/{orginizer_name}`
+  -`GET /orginizers/{orginizer_name}/last_active`
+  -`POST /orginizers/new`
+  -`POST /orginizers/newAndTournament`

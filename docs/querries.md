@@ -115,3 +115,46 @@ ORDER BY rank asc, game_name asc
 | 1 | Counter-Strike 2 | 10 |
 | 2 | Valorant | 7 |
 | 3 | Chess | 5 |
+
+### Запит 4: Аналітика спонсорських бюджетів організаторів
+
+**Бізнес-питання:**
+
+Які організатори кіберспортивних турнірів залучають найбільше спонсорських коштів, скільки спонсорів вони мають, а також який загальний та середній бюджет їхніх спонсорських контрактів?
+
+**SQL-запит:**
+
+```sql
+SELECT
+    o.orginizer_id,
+    o.orginizer_name,
+    COUNT(s.sponsor_id) AS sponsor_count,
+    SUM(s.budget) AS total_budget,
+    AVG(s.budget) AS average_budget
+FROM orginizer o
+JOIN tournament t ON o.orginizer_id = t.orginizer_id
+JOIN sponsor s ON t.tournament_id = s.tournament_id
+GROUP BY
+    o.orginizer_id,
+    o.orginizer_name
+HAVING COUNT(s.sponsor_id) >= 2
+ORDER BY total_budget DESC;
+```
+
+**Пояснення:**
+
+- Вибір даних із таблиць `orginizer`, `tournament` та `sponsor`.
+- Використання двох `JOIN` для зв'язку організаторів із турнірами та їхніми спонсорами.
+- Функція `COUNT()` визначає кількість спонсорів кожного організатора.
+- Функція `SUM()` обчислює загальний бюджет усіх спонсорських контрактів організатора.
+- Функція `AVG()` визначає середній бюджет одного спонсорського контракту.
+- Групування за `orginizer_id` та `orginizer_name` дозволяє отримати окрему статистику для кожного організатора.
+- Умова `HAVING COUNT(s.sponsor_id) >= 2` залишає лише організаторів, які мають щонайменше двох спонсорів.
+- Сортування `ORDER BY total_budget DESC` формує рейтинг організаторів за загальним спонсорським бюджетом у порядку спадання.
+
+**Приклад виводу:**
+
+| orginizer_id | orginizer_name | sponsor_count | total_budget | average_budget |
+|--------------|----------------|--------------:|-------------:|---------------:|
+| 1 | Organizer A | 2 | 750000.00 | 375000.00 |
+| 2 | Organizer B | 3 | 650000.00 | 216666.67 |
