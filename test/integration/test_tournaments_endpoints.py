@@ -1,71 +1,187 @@
-async def test_financial_analytics(client: AsyncClient, db: AsyncSession):
-    from decimal import Decimal
-    from models.Sponsor import Sponsor
+from datetime import datetime
+from typing import Optional, Sequence
+from sqlalchemy import select, func, delete, text
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
-    # Створюємо власні ізольовані дані, незалежні від mock_data
-    game1 = await create_test_game(db, "Analytics Game Top", "FPS")
-    game2 = await create_test_game(db, "Analytics Game Second", "MOBA")
-    org = await create_test_orginizer(db, "Analytics Org")
+from models.Tournament import Tournament, TournamentStatus
+from models.Prize import Prize
+from models.Sponsor import Sponsor
+from models.Game import Game
+from models.Orginizer import Orginizer
+from models.TournamentParticipation import TournamentParticipation
+from models.GameMatch import GameMatch, MatchStatus
+from schemas.tournament import TournamentCreateRequest
 
-    t1 = Tournament(
-        game_id=game1.game_id,
-        orginizer_id=org.orginizer_id,
-        tournament_name="Analytics Cup 1",
-        start_date=datetime.now(timezone.utc) - timedelta(days=5),
-        status=TournamentStatus.DONE,
-    )
-    t2 = Tournament(
-        game_id=game2.game_id,
-        orginizer_id=org.orginizer_id,
-        tournament_name="Analytics Cup 2",
-        start_date=datetime.now(timezone.utc) - timedelta(days=2),
-        status=TournamentStatus.HAPPENING,
-    )
-    db.add_all([t1, t2])
-    await db.flush()
 
-    db.add_all(
-        [
-            Sponsor(
-                tournament_id=t1.tournament_id,
-                sponsor_name="Big Sponsor A",
-                budget=Decimal("6000000.00"),
-            ),
-            Sponsor(
-                tournament_id=t1.tournament_id,
-                sponsor_name="Big Sponsor B",
-                budget=Decimal("4000000.00"),
-            ),
-            Sponsor(
-                tournament_id=t2.tournament_id,
-                sponsor_name="Mid Sponsor",
-                budget=Decimal("2000000.00"),
-            ),
-        ]
-    )
-    await db.flush()
+class TournamentRepository:
+    # 1. CREATE
+    @staticmethod
+    async def create_with_prizes_and_sponsors(
+        db: AsyncSession, data: TournamentCreateRequest
+    ) -> Tournament:
+        tournament = Tournament(
+            game_id=data.game_id,
+            orginizer_id=data.orginizer_id,
+            tournament_name=data.tournament_name,
+            start_date=data.start_date,
+            status=data.status,
+        )
+        db.add(tournament)
+        await db.flush()
 
-    response = await client.get("/analytics/tournaments/financial")
-    assert response.status_code == 200
-    rows = response.json()
+        if data.prizes:
+            prizes = [
+                Prize(tournament_id=tournament.tournament_id, place=p.place, prize=p.prize)
+                for p in data.prizes
+            ]
+            db.add_all(prizes)
 
-    # Знаходимо саме наші тестові ігри за game_id
-    by_game_id = {row["game_id"]: row for row in rows}
-    assert game1.game_id in by_game_id
-    assert game2.game_id in by_game_id
+        if data.sponsors:
+            sponsors = [
+                Sponsor(
+                    tournament_id=tournament.tournament_id,
+                    sponsor_name=s.sponsor_name,
+                    budget=s.budget,
+                )
+                for s in data.sponsors
+            ]
+            db.add_all(sponsors)
 
-    r1 = by_game_id[game1.game_id]
-    r2 = by_game_id[game2.game_id]
+        await db.flush()
 
-    assert r1["game_name"] == "Analytics Game Top"
-    assert float(r1["total_sponsor_budget"]) == 10000000.00
-    assert float(r1["avg_sponsorship_size"]) == 5000000.00
-    assert r1["tournaments_count"] == 1
-    assert r1["budget_rank"] < r2["budget_rank"]
+        stmt = (
+            select(Tournament)
+            .options(selectinload(Tournament.prizes), selectinload(Tournament.sponsors))
+            .where(Tournament.tournament_id == tournament.tournament_id)
+        )
+        res = await db.execute(stmt)
+        return res.scalar_one()
 
-    assert r2["game_name"] == "Analytics Game Second"
-    assert float(r2["total_sponsor_budget"]) == 2000000.00
-    assert float(r2["avg_sponsorship_size"]) == 2000000.00
-    assert "market_share_percent" in r1 and float(r1["market_share_percent"]) > 0
+    # 2. UPDATE (FOR UPDATE lock)
+    @staticmethod
+    async def get_by_id_for_update(
+        db: AsyncSession, tournament_id: int
+    ) -> Optional[Tournament]:
+        stmt = (
+            select(Tournament)
+            .where(Tournament.tournament_id == tournament_id)
+            .with_for_update()
+        )
+        res = await db.execute(stmt)
+        return res.scalar_one_or_none()
 
-    await db.rollback()
+    @staticmethod
+    async def count_participants(db: AsyncSession, tournament_id: int) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(TournamentParticipation)
+            .where(TournamentParticipation.tournament_id == tournament_id)
+        )
+        res = await db.execute(stmt)
+        return res.scalar_one()
+
+    # 3. DELETE
+    @staticmethod
+    async def count_finished_matches(db: AsyncSession, tournament_id: int) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(GameMatch)
+            .where(
+                GameMatch.tournament_id == tournament_id,
+                GameMatch.status == MatchStatus.FINISHED,
+            )
+        )
+        res = await db.execute(stmt)
+        return res.scalar_one()
+
+    @staticmethod
+    async def hard_delete(db: AsyncSession, tournament_id: int) -> None:
+        stmt = delete(Tournament).where(Tournament.tournament_id == tournament_id)
+        await db.execute(stmt)
+
+    # 4. УНІВЕРСАЛЬНИЙ ПОШУК ТА ФІЛЬТРАЦІЯ (за назвою, грою, статусом, датою)
+    @staticmethod
+    async def search_tournaments(
+        db: AsyncSession,
+        query: Optional[str] = None,
+        game_id: Optional[int] = None,
+        status: Optional[TournamentStatus] = None,
+        date_from: Optional[datetime] = None,
+        limit: int = 20,
+        offset: int = 0,
+    ) -> Sequence[dict]:
+        stmt = (
+            select(
+                Tournament.tournament_id,
+                Tournament.tournament_name,
+                Tournament.start_date,
+                Tournament.status,
+                Game.game_id,
+                Game.game_name,
+                Orginizer.orginizer_name,
+            )
+            .join(Game, Tournament.game_id == Game.game_id)
+            .join(Orginizer, Tournament.orginizer_id == Orginizer.orginizer_id)
+        )
+
+        if query:
+            stmt = stmt.where(Tournament.tournament_name.ilike(f"%{query}%"))
+        if game_id is not None:
+            stmt = stmt.where(Tournament.game_id == game_id)
+        if status is not None:
+            stmt = stmt.where(Tournament.status == status)
+        if date_from is not None:
+            stmt = stmt.where(Tournament.start_date >= date_from)
+
+        stmt = stmt.order_by(Tournament.start_date.asc()).limit(limit).offset(offset)
+        res = await db.execute(stmt)
+        return res.mappings().all()
+
+    # 5. ANALYTICAL SELECT
+    @staticmethod
+    async def get_games_financial_analytics(db: AsyncSession) -> Sequence[dict]:
+        sql = text("""
+            WITH game_financials AS (
+                SELECT 
+                    g.game_id,
+                    g.game_name,
+                    g.game_genre::text AS game_genre,
+                    COUNT(DISTINCT t.tournament_id) AS tournaments_count,
+                    COUNT(DISTINCT tp.game_team_id) AS total_participating_teams,
+                    COALESCE(SUM(s.budget), 0) AS total_sponsor_budget,
+                    ROUND(COALESCE(AVG(s.budget), 0), 2) AS avg_sponsorship_size
+                FROM game g
+                JOIN tournament t ON g.game_id = t.game_id
+                LEFT JOIN sponsor s ON t.tournament_id = s.tournament_id
+                LEFT JOIN tournament_participation tp ON t.tournament_id = tp.tournament_id
+                WHERE t.status IN ('happening', 'done')
+                GROUP BY g.game_id, g.game_name, g.game_genre
+                HAVING COUNT(DISTINCT t.tournament_id) >= 1
+            )
+            SELECT 
+                game_id,
+                game_name,
+                game_genre,
+                tournaments_count,
+                total_participating_teams,
+                total_sponsor_budget,
+                avg_sponsorship_size,
+                DENSE_RANK() OVER (ORDER BY total_sponsor_budget DESC) AS budget_rank,
+                ROUND(
+                    total_sponsor_budget * 100.0 / NULLIF(SUM(total_sponsor_budget) OVER (), 0), 
+                    2
+                ) AS market_share_percent
+            FROM game_financials
+            ORDER BY budget_rank ASC, total_participating_teams DESC;
+        """)
+        res = await db.execute(sql)
+        return res.mappings().all()
+
+    @staticmethod
+    async def get_tournament_by_id(
+        db: AsyncSession, tournament_id: int
+    ) -> Tournament | None:
+        query = select(Tournament).where(Tournament.tournament_id == tournament_id)
+        res = await db.execute(query)
+        return res.scalar_one_or_none()
