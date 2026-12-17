@@ -1,263 +1,239 @@
-# Шляхи (API Specification)
+# Шляхи
 
-Специфікація ендпоінтів **CyberTurik**.
+Коли робите реалізацію шляху, будь ласка, подумайте, і запишіть сюда, які дані йдуть на вхід/вихід, і подумайте про те чи доречно тут використати querry параметри, і якщо так то і про них напишіть
 
-## Загальні
+GET /ping - тест зв'язку з бекендом / роботи бекенду
 
-### `GET /ping`
-Тест зв'язку з бекендом.
+## /players
 
-- Output: `200 OK`, `Hello world!` (`text/plain`)
+GET /players/ - всі гравці
 
----
-
-## `/players`
-
-### `GET /players/`
-Отримати список гравців з фільтрацією та пагінацією.
-
-- Query:
-  - `nickname` (`str`, optional) — пошук за підрядком
-  - `country` (`CountryEnum`, optional)
-  - `limit` (`int`, default `20`, `1..10000`)
-  - `offset` (`int`, default `0`, `0..10000`)
+- Query: `nickname` (str, optional), `country` (CountryEnum, optional), `limit` (int, default 20), `offset` (int, default 0)
 - Output:
 
-```json
+```JSON
 {
-  "players": [
+  "players" : [
     {
-      "player_id": "int",
-      "nickname": "str"
+      "player_id" : "int",
+      "nickname" : "str"
     }
   ]
 }
 ```
 
-### `GET /players/{player_id}`
-Отримати повні дані про конкретного гравця.
+GET /players/{player_id} - дані про конкретного гравця
 
-- Path: `player_id` (`int`)
+- Path: `player_id` (int)
 - Output:
 
-```json
+```JSON
 {
-  "player_id": "int",
-  "nickname": "str",
-  "first_name": "str",
-  "last_name": "str",
-  "date_of_birth": "date",
-  "country": "CountryEnum"
+  "player_id" : "int",
+  "nickname" : "str",
+  "first_name" : "str",
+  "last_name" : "str",
+  "date_of_birth" : "date",
+  "country" : "CountryEnum"
 }
 ```
 
-### `POST /players/new`
-Додати нового гравця.
+POST /players/new - додати нового гравця
 
 - Input:
 
-```json
+```JSON
 {
-  "nickname": "str",
-  "first_name": "str",
-  "last_name": "str",
-  "date_of_birth": "date",
-  "country": "CountryEnum"
+  "nickname" : "str",
+  "first_name" : "str",
+  "last_name" : "str",
+  "date_of_birth" : "date",
+  "country" : "CountryEnum"
 }
 ```
 
 - Output:
 
-```json
+```JSON
 {
-  "player_id": "int",
-  "nickname": "str",
-  "first_name": "str",
-  "last_name": "str",
-  "date_of_birth": "date",
-  "country": "CountryEnum"
+  "player_id" : "int",
+  "nickname" : "str",
+  "first_name" : "str",
+  "last_name" : "str",
+  "date_of_birth" : "date",
+  "country" : "CountryEnum"
 }
 ```
 
-### `POST /players/{player_id}/retire`
-Завершити кар'єру гравця (виставляє `leave_date` для всіх активних командних складів).
+POST /players/{player_id}/retire - закінчити кар'єру гравця
 
-- Path: `player_id` (`int`)
+- Path: `player_id` (int)
 - Output:
 
-```json
+```JSON
 {
-  "player_id": "int",
-  "nickname": "str"
+  "player_id" : "int",
+  "nickname" : "str"
 }
 ```
 
-### `POST /players/{player_id}/joinTeam`
-Додати гравця до командного складу в конкретній грі.
+POST /players/{player_id}/joinTeam - додати до команди
 
-- Path: `player_id` (`int`)
+- Path: `player_id` (int)
 - Input:
 
-```json
+```JSON
 {
-  "team_id": "int",
-  "game_id": "int",
-  "team_role": "RoleEnum (default: 'Player')",
-  "join_date": "date (default: today)"
+  "team_id" : "int",
+  "game_id" : "int",
+  "team_role" : "RoleEnum(optional)",
+  "join_date" : "date(optional)"
 }
 ```
 
 - Output:
 
-```json
+```JSON
 {
-  "player_id": "int",
-  "nickname": "str",
-  "team_id": "int",
-  "team_name": "str",
-  "game_id": "int",
-  "game_name": "str"
+  "player_id" : "int",
+  "nickname" : "str",
+  "team_id" : "int",
+  "team_name" : "str",
+  "game_id" : "int",
+  "game_name" : "str"
 }
 ```
 
-### `POST /players/{player_id}/leaveTeam`
-Прибрати гравця з командного складу.
+POST /players/{player_id}/leaveTeam - прибрати з команди
 
-- Path: `player_id` (`int`)
+- Path: `player_id` (int)
 - Input:
 
-```json
+```JSON
 {
-  "team_id": "int",
-  "game_id": "int"
+  "team_id" : "int",
+  "game_id" : "int"
 }
 ```
 
 - Output:
 
-```json
+```JSON
 {
-  "player_id": "int",
-  "nickname": "str",
-  "team_id": "int",
-  "team_name": "str",
-  "game_id": "int",
-  "game_name": "str"
+  "player_id" : "int",
+  "nickname" : "str",
+  "team_id" : "int",
+  "team_name" : "str",
+  "game_id" : "int",
+  "game_name" : "str"
 }
 ```
 
-### `PATCH /players/{player_id}/changeTeam`
-Змінити команду гравця в межах дисципліни.
+PATCH /players/{player_id}/changeTeam - змінити команду гравця
 
-- Path: `player_id` (`int`)
+- Path: `player_id` (int)
 - Input:
 
-```json
+```JSON
 {
-  "game_id": "int",
-  "new_team_id": "int",
-  "role": "RoleEnum (default: 'Player')"
+  "game_id" : "int",
+  "new_team_id" : "int",
+  "role" : "RoleEnum(optional)"
 }
 ```
 
 - Output:
 
-```json
+```JSON
 {
-  "player_id": "int",
-  "nickname": "str",
-  "role": "RoleEnum",
-  "team_id": "int",
-  "team_name": "str",
-  "game_id": "int",
-  "game_name": "str"
+  "player_id" : "int",
+  "nickname" : "str",
+  "role" : "RoleEnum",
+  "team_id" : "int",
+  "team_name" : "str",
+  "game_id" : "int",
+  "game_name" : "str"
 }
 ```
 
-### `PATCH /players/{player_id}/promote`
-Підвищити гравця до `Captain` та понизити попереднього капітана до `Player`.
+PATCH /players/{player_id}/promote - підвищити гравця до командира та понизити колишнього командира
 
-- Path: `player_id` (`int`)
+- Path: `player_id` (int)
 - Input:
 
-```json
+```JSON
 {
-  "team_id": "int",
-  "game_id": "int"
+  "team_id" : "int",
+  "game_id" : "int"
 }
 ```
 
 - Output:
 
-```json
+```JSON
 {
-  "player_id": "int",
-  "nickname": "str",
-  "role": "RoleEnum",
-  "team_id": "int",
-  "team_name": "str",
-  "game_id": "int",
-  "game_name": "str"
+  "player_id" : "int",
+  "nickname" : "str",
+  "role" : "RoleEnum",
+  "team_id" : "int",
+  "team_name" : "str",
+  "game_id" : "int",
+  "game_name" : "str"
 }
 ```
 
-### `PATCH /players/{player_id}/demote`
-Понизити гравця з `Captain` до `Player`.
+PATCH /players/{player_id}/demote - понизити гравця з командира
 
-- Path: `player_id` (`int`)
+- Path: `player_id` (int)
 - Input:
 
-```json
+```JSON
 {
-  "team_id": "int",
-  "game_id": "int"
+  "team_id" : "int",
+  "game_id" : "int"
 }
 ```
 
 - Output:
 
-```json
+```JSON
 {
-  "player_id": "int",
-  "nickname": "str",
-  "role": "RoleEnum",
-  "team_id": "int",
-  "team_name": "str",
-  "game_id": "int",
-  "game_name": "str"
+  "player_id" : "int",
+  "nickname" : "str",
+  "role" : "RoleEnum",
+  "team_id" : "int",
+  "team_name" : "str",
+  "game_id" : "int",
+  "game_name" : "str"
 }
 ```
 
-### `DELETE /players/{player_id}`
-Видалити гравця.
+DELETE /players/{player_id} - видалити гравця
 
-- Path: `player_id` (`int`)
+- Path: `player_id` (int)
 - Output:
 
-```json
+```JSON
 {
-  "player_id": "int",
-  "nickname": "str",
-  "first_name": "str",
-  "last_name": "str",
-  "date_of_birth": "date",
-  "country": "CountryEnum"
+  "player_id" : "int",
+  "nickname" : "str",
+  "first_name" : "str",
+  "last_name" : "str",
+  "date_of_birth" : "date",
+  "country" : "CountryEnum"
 }
 ```
 
----
+## /teams
 
-## `/teams`
+GET /teams/ - всі команди
 
-### `GET /teams/`
-Отримати список команд з фільтрацією та пагінацією.
-
-- Query: `name` (`str`, optional), `country` (`CountryEnum`, optional), `limit` (`int`, default `20`), `offset` (`int`, default `0`)
+- Query: `name` (str, optional), `country` (str, optional), `limit` (int, default 20), `offset` (int, default 0)
 - Output:
 
-```json
+```JSON
 {
-  "teams": [
+  "teams" : [
     {
       "team_id": "int",
       "team_name": "str",
@@ -267,34 +243,32 @@
 }
 ```
 
-### `GET /teams/{team_id}`
-Отримати інформацію про команду та список її ігор.
+GET /teams/{team_id} - інформація про команду
 
-- Path: `team_id` (`int`)
+- Path: `team_id` (int)
 - Output:
 
-```json
+```JSON
 {
-  "team_id": "int",
-  "team_name": "str",
-  "country": "CountryEnum",
-  "games": [
+  "team_id" : "int",
+  "team_name" : "str",
+  "country" : "CountryEnum",
+  "games" : [
     {
-      "game_id": "int",
-      "game_name": "str",
-      "game_genre": "GameGenre"
+      "game_id" : "int",
+      "game_name" : "str",
+      "game_genre" : "GameGenre"
     }
   ]
 }
 ```
 
-### `GET /teams/{team_id}/{game_id}`
-Отримати активний склад команди у конкретній дисципліні.
+GET /teams/{team_id}/{game_id} - інформація про команду з дисципліни
 
-- Path: `team_id` (`int`), `game_id` (`int`)
+- Path: `team_id` (int), `game_id` (int)
 - Output:
 
-```json
+```JSON
 {
   "team_id": "int",
   "team_name": "str",
@@ -311,97 +285,88 @@
 }
 ```
 
-### `GET /teams/{team_id}/{game_id}/lastActive`
-Отримати дату останнього матчу команди у конкретній грі.
+GET /teams/{team_id}/{game_id}/lastActive - остання активність команди у грі
 
-- Path: `team_id` (`int`), `game_id` (`int`)
+- Path: `team_id` (int), `game_id` (int)
 - Output:
 
-```json
+```JSON
 {
-  "game_id": "int",
-  "game_name": "str",
-  "team_id": "int",
-  "team_name": "str",
-  "last_active": "date | null"
+  "game_id" : "int",
+  "game_name" : "str",
+  "team_id" : "int",
+  "team_name" : "str",
+  "last_active" : "date"
 }
 ```
 
-### `POST /teams/new`
-Додати нову команду.
+POST /teams/new - додати нову команду
 
 - Input:
 
-```json
+```JSON
 {
-  "team_name": "str",
-  "team_country": "CountryEnum"
+  "team_name" : "str",
+  "team_country" : "CountryEnum"
 }
 ```
 
 - Output:
 
-```json
+```JSON
 {
-  "team_id": "int",
-  "team_name": "str",
-  "country": "CountryEnum"
+  "team_id" : "int",
+  "team_name" : "str",
+  "country" : "CountryEnum"
 }
 ```
 
-### `POST /teams/{team_id}/newGame`
-Створити новий склад команди для обраної гри разом зі списком гравців.
+POST /teams/{team_id}/newGame - додати гру команді
 
-- Path: `team_id` (`int`)
+- Path: `team_id` (int)
 - Input:
 
-```json
+```JSON
 {
-  "game_id": "int",
-  "players": [
+  "game_id" : "int",
+  "players" : [
     {
-      "player_id": "int",
-      "role": "RoleEnum (default: 'Player')",
-      "join_date": "date (default: today)"
+      "player_id" : "int",
+      "role" : "RoleEnum(optional)",
+      "join_date" : "date(optional)"
     }
   ]
 }
 ```
 
-- Output: `200 OK`
+## /games
 
----
+GET /games/ - всі відслідковувані ігри
 
-## `/games`
-
-### `GET /games/`
-Отримати список усіх відслідковуваних ігор.
-
-- Query: `name` (`str`, optional), `genre` (`GameGenre`, optional), `limit` (`int`, default `20`), `offset` (`int`, default `0`)
+- Query: `name` (str, optional), `genre` (GameGenre, optional), `limit` (int, default 20), `offset` (int, default 0)
 - Output:
 
-```json
+```JSON
 {
-  "games": [
+  "games" : [
     {
-      "game_id": "int",
-      "game_name": "str",
+      "game_id" : "int",
+      "game_name" : "str",
       "game_genre": "GameGenre"
     }
   ]
 }
 ```
 
-### `GET /games/teams/{game_id}`
-Отримати список команд, які мають склад у вказаній грі.
+GET /games/teams/{game_id} - всі команди з дисципліни
 
-- Path: `game_id` (`int`)
-- Query: `limit` (`int`, default `20`), `offset` (`int`, default `0`)
+- Path: `game_id` (int)
+- Query: `limit` (int, default 20), `offset` (int, default 0)
 - Output:
 
-```json
+```JSON
 {
-  "teams": [
+  "teams" : [
     {
       "team_id": "int",
       "team_name": "str",
@@ -411,331 +376,240 @@
 }
 ```
 
-### `GET /games/{game_id}`
-Отримати інформацію про конкретну гру.
+POST /games/new - додати нову відслідковуєму гру
 
-- Path: `game_id` (`int`)
+- Input:
+
+```JSON
+{
+  "game_name" : "str",
+  "game_genre" : "GameGenre"
+}
+```
+
 - Output:
 
-```json
+```JSON
 {
-  "game_id": "int",
-  "game_name": "str",
+  "game_id" : "int",
+  "game_name" : "str",
+  "game_genre" : "GameGenre"
+}
+```
+
+GET /games/{game_id} - інформація про гру
+
+- Path: `game_id` (int)
+- Output:
+
+```JSON
+{
+  "game_id" : "int",
+  "game_name" : "str",
   "game_genre": "GameGenre"
 }
 ```
 
-### `POST /games/new`
-Додати нову відслідковувану гру.
+## /tournaments
 
-- Input:
+GET /tournaments/search - пошук турнірів за назвою та датою старту
 
-```json
-{
-  "game_name": "str",
-  "game_genre": "GameGenre"
-}
-```
+- Query: `q` (str, optional), `game_id` (int, optional), `status` (TournamentStatus, optional), `date_from` (datetime, optional), `limit` (int, default 20), `offset` (int, default 0)
+- Output: відсортований список знайдених турнірів з організатором
 
-- Output:
+POST /tournaments/ - створити турнір разом із призовим фондом та спонсорами в одній транзакції
 
-```json
-{
-  "game_id": "int",
-  "game_name": "str",
-  "game_genre": "GameGenre"
-}
-```
+- Input (JSON): `game_id`, `orginizer_id`, `tournament_name`, `start_date`, `status`, масив `prizes` (`place`, `prize`), масив `sponsors` (`sponsor_name`, `budget`)
+- Output: створений турнір із підвантаженими списками `prizes` та `sponsors` (201 Created)
 
----
+PATCH /tournaments/{tournament_id}/start - запустити турнір (зміна статусу на `happening` з блокуванням `FOR UPDATE` та перевіркою наявності >= 2 команд і >= 1 призу)
 
-## `/tournaments`
+- Path: `tournament_id` (int)
+- Output: `{"tournament_id": int, "status": "happening"}`
 
-### `GET /tournaments/search`
-Пошук турнірів за назвою, грою, статусом та датою старту.
+DELETE /tournaments/{tournament_id} - жорстке видалення скасованого (`cancelled`) турніру без зіграних матчів із каскадним очищенням призів, спонсорів та заявок
 
-- Query:
-  - `q` (`str`, optional, `min_length=1`)
-  - `game_id` (`int`, optional)
-  - `status` (`TournamentStatus`, optional)
-  - `date_from` (`datetime`, optional)
-  - `limit` (`int`, default `20`, `1..100`)
-  - `offset` (`int`, default `0`, `>= 0`)
-- Output: список об'єктів з полями `tournament_id`, `tournament_name`, `start_date`, `status`, `game_id`, `game_name`, `orginizer_name`
+- Path: `tournament_id` (int)
+- Output: `{"deleted_tournament_id": int}`
 
-### `POST /tournaments/`
-Створити турнір разом із призовим фондом та спонсорами в одній транзакції.
-
-- Input:
-
-```json
-{
-  "game_id": "int",
-  "orginizer_id": "int",
-  "tournament_name": "str",
-  "start_date": "datetime",
-  "status": "TournamentStatus (default: 'planned')",
-  "prizes": [
-    {
-      "place": "int (> 0)",
-      "prize": "str"
-    }
-  ],
-  "sponsors": [
-    {
-      "sponsor_name": "str",
-      "budget": "Decimal (> 0)"
-    }
-  ]
-}
-```
-
-- Output: `201 Created`
-
-```json
-{
-  "tournament_id": "int",
-  "game_id": "int",
-  "orginizer_id": "int",
-  "tournament_name": "str",
-  "start_date": "datetime",
-  "status": "TournamentStatus",
-  "prizes": [
-    {
-      "place": "int",
-      "prize": "str"
-    }
-  ],
-  "sponsors": [
-    {
-      "sponsor_id": "int",
-      "sponsor_name": "str",
-      "budget": "Decimal | null"
-    }
-  ]
-}
-```
-
-### `PATCH /tournaments/{tournament_id}/start`
-Запустити турнір (зміна статусу на `happening` з блокуванням `FOR UPDATE` та перевіркою наявності >= 2 команд).
-
-- Path: `tournament_id` (`int`)
-- Output:
-
-```json
-{
-  "tournament_id": "int",
-  "status": "happening"
-}
-```
-
-### `DELETE /tournaments/{tournament_id}`
-Жорстке видалення скасованого (`cancelled`) турніру без завершених матчів із каскадним очищенням залежних записів.
-
-- Path: `tournament_id` (`int`)
-- Output:
-
-```json
-{
-  "deleted_tournament_id": "int"
-}
-```
-
-### `POST /tournaments/newAndOrginizer`
-Створити нового організатора та турнір для нього в одній транзакції.
-
-- Input:
-
-```json
+POST /tournaments/newAndOrginizer - новий турнір і його організатор
+Input:
+```JSON
 {
   "orginizer_name": "str",
   "game_id": "int",
   "tournament_name": "str",
   "start_date": "datetime",
-  "status": "TournamentStatus (default: 'planned')",
-  "prize": [
-    {
-      "place": "int",
-      "prize": "str"
-    }
-  ]
+  "status": "TournamentStatus"
+}
+```
+Output:
+```JSON
+{
+  "orginizer": {
+    "orginizer_id": "int",
+    "orginizer_name": "str"
+  },
+  "tournament": {
+    "tournament_id": "int",
+    "game_id": "int",
+    "orginizer_id": "int",
+    "tournament_name": "str",
+    "start_date": "datetime",
+    "status": "TournamentStatus"
+  }
 }
 ```
 
-- Output: створені об'єкти `orginizer` та `tournament`.
+## /matches
 
----
+GET /matches/{match_id} - інформація про матч
 
-## `/matches`
-
-### `GET /matches/{match_id}`
-Отримати інформацію про матч.
-
-- Path: `match_id` (`int`)
+- Path: `match_id` (int)
 - Output:
 
-```json
+```JSON
 {
-  "match_id": "int",
-  "tournament_id": "int",
-  "team1_id": "int",
-  "team2_id": "int",
+  "match_id" : "int",
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
   "status": "MatchStatus",
-  "winner_id": "int | null"
+  "winner_id": "int | None"
 }
 ```
 
-### `POST /matches/new`
-Створити новий матч.
+POST /matches/new - новий матч
 
 - Input:
 
-```json
+```JSON
 {
-  "tournament_id": "int",
-  "team1_id": "int",
-  "team2_id": "int",
-  "match_date": "datetime"
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
+  "match_date" : "datetimez"
 }
 ```
 
 - Output:
 
-```json
+```JSON
 {
-  "match_id": "int",
-  "tournament_id": "int",
-  "team1_id": "int",
-  "team2_id": "int",
-  "match_date": "datetime"
+  "match_id" : "int",
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
+  "match_date" : "datetimez"
 }
 ```
 
-### `PATCH /matches/{match_id}/start`
-Почати матч (зміна статусу на `in progress`).
+PATCH /matches/{match_id}/start - почати матч
 
-- Path: `match_id` (`int`)
+- Path: `match_id` (int)
 - Output:
 
-```json
+```JSON
 {
-  "match_id": "int",
-  "tournament_id": "int",
-  "team1_id": "int",
-  "team2_id": "int",
-  "match_date": "datetime"
+  "match_id" : "int",
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
+  "match_date" : "datetimez"
 }
 ```
 
-### `POST /matches/{match_id}/winner`
-Визначити переможця матчу (зміна статусу на `finished`).
+POST /matches/{match_id}/winner - визначити переможця матчу
 
-- Path: `match_id` (`int`)
+- Path: `match_id` (int)
 - Input:
 
-```json
+```JSON
 {
-  "team_id": "int"
+  "team_id" : "int"
 }
 ```
 
 - Output:
 
-```json
+```JSON
 {
-  "match_id": "int",
-  "tournament_id": "int",
-  "team1_id": "int",
-  "team2_id": "int",
+  "match_id" : "int",
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
   "status": "MatchStatus",
-  "winner_id": "int | null"
+  "winner_id": "int | None"
 }
 ```
 
-### `PATCH /matches/{match_id}/cancel`
-Відмінити матч (зміна статусу на `cancelled`).
+PATCH /matches/{match_id}/cancel - відмінити матч
 
-- Path: `match_id` (`int`)
-- Output:
+- Path: `match_id` (int)
 
-```json
+```JSON
 {
-  "match_id": "int",
-  "tournament_id": "int",
-  "team1_id": "int",
-  "team2_id": "int",
+  "match_id" : "int",
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
   "status": "MatchStatus",
-  "winner_id": "int | null"
+  "winner_id": "int | None"
 }
 ```
 
----
+## /orginizers
 
-## `/orginizers`
-
-### `GET /orginizers/`
-Отримати всіх організаторів.
-
-- Output: список `{ "orginizer_id": "int", "orginizer_name": "str" }`
-
-### `GET /orginizers/{orginizer_name}`
-Отримати інформацію про організатора за назвою.
-
-- Path: `orginizer_name` (`str`, `1..34` символів)
-- Output:
-
-```json
+GET /orginizers/ - всі організатори
+Output:
+```JSON
 {
   "orginizer_id": "int",
   "orginizer_name": "str"
 }
 ```
 
-### `GET /orginizers/{orginizer_name}/last_active`
-Отримати дату останнього турніру організатора.
+GET /orginizers/{orginizer_name} - інформація про організатора
+Path: `orginizer_name` (str, 1–34 characters)
+Output:
+```JSON
+{
+  "orginizer_id": "int",
+  "orginizer_name": "str"
+}
+```
 
-- Path: `orginizer_name` (`str`, `1..34` символів)
-- Output:
-
-```json
+GET /orginizers/{orginizer_name}/last_active - остання активність організатора
+Path: `orginizer_name` (str, 1–34 characters)
+Output:
+```JSON
 {
   "orginizer_name": "str",
   "start_date": "datetime"
 }
 ```
 
-### `POST /orginizers/`
-Створити нового організатора.
-
-- Input:
-
-```json
+POST /orginizers/ - новий організатор
+Input:
+```JSON
 {
   "orginizer_name": "str"
 }
 ```
-
-- Output:
-
-```json
+Output:
+```JSON
 {
   "orginizer_id": "int",
   "orginizer_name": "str"
 }
 ```
 
----
+## /sponsor
 
-## `/sponsor`
-
-### `PATCH /sponsor/{sponsor_id}/budget`
-Оновити бюджет спонсора.
-
-- Path: `sponsor_id` (`int`)
-- Query: `budget` (`Decimal`, `>= 0`)
-- Output:
-
-```json
+DELETE /sponsor/{sponsor_id} - видалити спонсора
+Path: `sponsor_id` (int)
+Output:
+```JSON
 {
   "sponsor_id": "int",
   "sponsor_name": "str",
@@ -744,13 +618,11 @@
 }
 ```
 
-### `DELETE /sponsor/{sponsor_id}`
-Видалити спонсора.
-
-- Path: `sponsor_id` (`int`)
-- Output:
-
-```json
+PATCH /sponsor/{sponsor_id}/budget - оновити бюджет спонсора
+Path: `sponsor_id` (int)
+Query: `budget` (Decimal)
+Output:
+```JSON
 {
   "sponsor_id": "int",
   "sponsor_name": "str",
@@ -759,39 +631,50 @@
 }
 ```
 
-### `GET /sponsor/filter`
-Пошук спонсорів за мінімальним бюджетом.
+GET /sponsor/filter - пошук спонсорів за мінімальним бюджетом
+Query: `min_budget` (Decimal, default 0), `limit` (int, default 20)
+Output:
+```JSON
+{
+  "sponsor_id": "int",
+  "sponsor_name": "str",
+  "budget": "Decimal",
+  "tournament_id": "int",
+  "tournament_name": "str"
+}
+```
 
-- Query: `min_budget` (`Decimal`, default `0`), `limit` (`int`, default `20`)
-- Output: список об'єктів `{ "sponsor_id", "sponsor_name", "budget", "tournament_id", "tournament_name" }`
+## /analitics
 
-### `GET /sponsor/analytics/orginizer`
-Аналітика спонсорів за організаторами (кількість спонсорів >= 2).
+GET /analytics/tournaments/financial - фінансовий рейтинг ігор за обсягом спонсорських бюджетів, кількістю команд-учасниць та часткою ринку (CTE + віконні функції `DENSE_RANK`, `SUM() OVER()`)
 
-- Output: список `{ "orginizer_id", "orginizer_name", "sponsor_count", "total_budget", "average_budget" }`
+- Input: без параметрів
+- Output: список ігор із полями `game_id`, `game_name`, `game_genre`, `tournaments_count`, `total_participating_teams`, `total_sponsor_budget`, `avg_sponsorship_size`, `budget_rank`, `market_share_percent`
 
----
-
-## Аналітика
-
-### `GET /analitics/games/activity`
-Рейтинг популярності ігор за кількістю проведених матчів за останній рік.
+GET /analitics/games/activity - рейтинг популярності ігор по кількості проведених матчів
 
 - Output:
 
-```json
+```JSON
 {
-  "rankings": [
+  "rankings" : [
     {
-      "rank": "int",
-      "game_name": "str",
-      "match_count": "int"
+      "rank" : "int",
+      "game_name" : "str",
+      "match_count" : "int"
     }
   ]
 }
 ```
 
-### `GET /analytics/tournaments/financial`
-Фінансовий рейтинг ігор за обсягом спонсорських бюджетів, кількістю команд-учасниць та часткою ринку (`CTE` + віконні функції `DENSE_RANK`, `SUM() OVER()`).
-
-- Output: список ігор із полями `game_id`, `game_name`, `game_genre`, `tournaments_count`, `total_participating_teams`, `total_sponsor_budget`, `avg_sponsorship_size`, `budget_rank`, `market_share_percent`
+GET /sponsor/analytics/orginizer - аналітика спонсорів за організаторами
+Output:
+```JSON
+{
+  "orginizer_id": "int",
+  "orginizer_name": "str",
+  "sponsor_count": "int",
+  "total_budget": "Decimal",
+  "average_budget": "Decimal"
+}
+```
