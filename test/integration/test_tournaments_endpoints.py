@@ -402,3 +402,54 @@ async def test_financial_analytics(client: AsyncClient):
     assert float(first["total_sponsor_budget"]) == 750000.00
     assert "market_share_percent" in first
     assert "avg_sponsorship_size" in first
+
+
+
+    
+async def test_create_orginizer_and_tournament(client: AsyncClient, db: AsyncSession):
+    data = {
+        "orginizer_name": "Test New Orginizer",
+        "game_id": 1,
+        "tournament_name": "Test New Tournament",
+        "start_date": "2026-12-20T12:00:00",
+        "status": "planned",
+        "prize": []
+    }
+    response = await client.post(
+        "/tournaments/newAndOrginizer",
+        json=data
+    )
+    assert response.status_code == 200
+    org_query = select(Orginizer).where(
+        Orginizer.orginizer_name == "Test New Orginizer"
+    )
+    org_result = await db.execute(org_query)
+    new_org = org_result.scalar_one_or_none()
+    assert new_org is not None
+    tour_query = select(Tournament).where(
+        Tournament.tournament_name == "Test New Tournament"
+    )
+    tour_result = await db.execute(tour_query)
+    new_tour = tour_result.scalar_one_or_none()
+    assert new_tour is not None
+    assert new_tour.orginizer_id == new_org.orginizer_id
+    assert new_tour.game_id == 1
+async def test_create_orginizer_and_tournament_invalid_game(client: AsyncClient, db: AsyncSession):
+    data = {
+        "orginizer_name": "Test Invalid Orginizer",
+        "game_id": 999999,
+        "tournament_name": "Test Invalid Tournament",
+        "start_date": "2026-12-20T12:00:00",
+        "status": "planned",
+        "prize": []
+    }
+    response = await client.post(
+        "/tournaments/newAndOrginizer",
+        json=data
+    )
+    assert response.status_code == 409
+    query = select(Orginizer).where(
+        Orginizer.orginizer_name == "Test Invalid Orginizer"
+    )
+    result = await db.execute(query)
+    assert result.scalar_one_or_none() is None

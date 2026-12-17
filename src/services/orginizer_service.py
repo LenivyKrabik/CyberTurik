@@ -23,8 +23,8 @@ class OrginizerService:
     async def create_org(db:AsyncSession,data:OrginizerCreate):
         try:
             org=await orginizerRepository.new_orginizer(db,data)
-            db.commit()
+            await db.commit()
         except IntegrityError as e:
-            db.rollback()
+            await db.rollback()
             raise HTTPException(status_code=409) from e
         return org

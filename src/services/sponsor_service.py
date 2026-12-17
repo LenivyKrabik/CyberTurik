@@ -20,11 +20,11 @@ class SponsorService:
             spr=await SponsorRepository.get_delete_sponsor(db,sponsor_id)
             if spr is None:
                 raise HTTPException(status_code=404)
-            db.delete(spr)
-            db.commit()
+            await db.delete(spr)
+            await db.commit()
             return spr
         except IntegrityError as e:
-            db.rollback()
+            await db.rollback()
             raise HTTPException(status_code=409) from e
     async def sponsor_org_analytic(self,db:AsyncSession):
         sprs=await SponsorRepository.sponsor_org_analytic(db)
