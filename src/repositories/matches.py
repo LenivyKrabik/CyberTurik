@@ -17,6 +17,7 @@ class MatchesRepository:
             .join(GameTeam, MatchParticipant.game_team_id == GameTeam.game_team_id)
             .where(GameMatch.game_match_id == match_id)
             .order_by(MatchParticipant.game_team_id.asc())
+            .with_for_update(of=(GameMatch, MatchParticipant))
         )
         res = await db.execute(query)
         return res.all()
