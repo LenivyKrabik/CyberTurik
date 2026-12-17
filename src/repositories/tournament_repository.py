@@ -200,3 +200,46 @@ class TournamentRepository:
         db.add(new_t)
         await db.flush()
         return new_org,new_t
+
+    @staticmethod
+    async def get_participating_game_team_ids(
+        db: AsyncSession, tournament_id: int
+    ) -> set[int]:
+        stmt = select(TournamentParticipation.game_team_id).where(
+            TournamentParticipation.tournament_id == tournament_id
+        )
+        res = await db.execute(stmt)
+        return set(res.scalars().all())
+
+    @staticmethod
+    async def add_participations(
+        db: AsyncSession, tournament_id: int, game_team_ids: list[int]
+    ) -> None:
+        participations = [
+            TournamentParticipation(
+                tournament_id=tournament_id,
+                game_team_id=gt_id,
+                place=None,
+            )
+            for gt_id in game_team_ids
+        ]
+        db.add_all(participations)
+        await db.commit()
+
+    @staticmethod
+    async def get_participation(
+        db: AsyncSession, tournament_id: int, game_team_id: int
+    ) -> TournamentParticipation | None:
+        stmt = select(TournamentParticipation).where(
+            TournamentParticipation.tournament_id == tournament_id,
+            TournamentParticipation.game_team_id == game_team_id,
+        )
+        res = await db.execute(stmt)
+        return res.scalar_one_or_none()
+
+    @staticmethod
+    async def set_participation_place(
+        db: AsyncSession, participation: TournamentParticipation, place: int
+    ) -> None:
+        participation.place = place
+        await db.commit()

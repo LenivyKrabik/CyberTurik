@@ -10,6 +10,7 @@ from schemas.tournament import TournamentCreateRequest, TournamentFullResponse
 from services.rights_checker import check_admin_rights
 from services.tournament_service import TournamentService
 from schemas import TournamentAndOrginizerCreate
+from schemas.tournament import *
 
 tournament_service = TournamentService()
 
@@ -80,3 +81,25 @@ async def createOrgAndTour(
 ):
     await check_admin_rights(db,x_api_key)
     return await tournament_service.create_with_orginizer(db, data)
+
+
+@router.post("/tournaments/{tournament_id}/signUpTeams", tags=["Tournaments"])
+async def sign_up_teams(
+    tournament_id: int,
+    data: SignUpTeamsIn,
+    x_api_key: Annotated[UUID | None, Header()] = None,
+    db: AsyncSession = Depends(getdb),
+):
+    await check_admin_rights(db, x_api_key)
+    await tournament_service.sign_up_teams(db, tournament_id, data)
+
+
+@router.post("/tournaments/{tournament_id}/setPlace", tags=["Tournaments"])
+async def set_place(
+    tournament_id: int,
+    data: SetPlaceIn,
+    x_api_key: Annotated[UUID | None, Header()] = None,
+    db: AsyncSession = Depends(getdb),
+):
+    await check_admin_rights(db, x_api_key)
+    await tournament_service.set_place(db, tournament_id, data)

@@ -17,10 +17,10 @@ class TournamentParticipation(Base):
     tournament_id: Mapped[int] = mapped_column(
         ForeignKey("tournament.tournament_id", ondelete="CASCADE", onupdate="CASCADE"), primary_key=True
     )
-    place: Mapped[int] = mapped_column(Integer, primary_key=True)
-    game_team_id: Mapped[Optional[int]] = mapped_column(
-        ForeignKey("game_team.game_team_id", ondelete="RESTRICT", onupdate="CASCADE"), nullable=True
+    game_team_id: Mapped[int] = mapped_column(
+        ForeignKey("game_team.game_team_id", ondelete="RESTRICT", onupdate="CASCADE"), primary_key=True
     )
+    place: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
 
     tournament: Mapped["Tournament"] = relationship(back_populates="participations")
-    game_team: Mapped[Optional["GameTeam"]] = relationship(back_populates="tournament_participations")
+    game_team: Mapped["GameTeam"] = relationship(back_populates="tournament_participations")

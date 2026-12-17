@@ -68,3 +68,12 @@ class TournamentAndOrginizerCreate(BaseModel):
     start_date: datetime
     status: TournamentStatus=TournamentStatus.PLANNED
     prize: List[PrizeCreate]=Field(default_factory=list)
+
+
+class SignUpTeamsIn(BaseModel):
+    teams_id: List[int]
+
+
+class SetPlaceIn(BaseModel):
+    team_id: int
+    place: int

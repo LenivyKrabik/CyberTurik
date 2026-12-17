@@ -464,6 +464,29 @@ Output:
 }
 ```
 
+POST /tournaments/{tournament_id}/signUpTeams - записати команду до турніру
+
+- Path : `tournament_id` (int)
+- Input :
+``` JSON
+{
+    "teams_id" : [ "int" ]
+}
+```
+
+POST /tournaments/{tournament_id}/setPlace - поставити місце команді
+
+- Path : `tournament_id` (int)
+- Input :
+``` JSON
+{
+    "team_id" : "int",
+    "place": "int"
+}
+```
+
+
+
 ## /matches
 
 GET /matches/{match_id} - інформація про матч
