@@ -37,20 +37,22 @@ async def test_get_last_orginizer_activity(client: AsyncClient, db: AsyncSession
     )
     assert response.status_code == 200
     data = response.json()
-    assert data[0] == org_name
-    assert data[1] is not None
+    assert data["orginizer_name"] == org_name
+    assert data["start_date"] is not None
 async def test_get_last_orginizer_activity_not_found(client: AsyncClient):
     response = await client.get(
         "/orginizers/Grisha/last_active"
     )
     assert response.status_code == 404
 async def test_create_orginizer(client: AsyncClient, db: AsyncSession):
+    api_key = await create_admin_api_key(db)
     data = {
         "orginizer_name": "New Test Orginizer"
     }
     response = await client.post(
         "/orginizers/",
-        json=data
+        json=data,
+        headers={"x-api-key": api_key}
     )
     assert response.status_code == 200
     query = select(Orginizer).where(

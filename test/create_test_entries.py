@@ -100,7 +100,7 @@ async def create_test_team_player(db:AsyncSession,
 
 async def create_test_orginizer(
     db: AsyncSession,
-    orginizer_name: str = "Test Orginizer",
+    orginizer_name: str = "TestOrginizer",
 ):
     org = Orginizer(orginizer_name=orginizer_name)
     db.add(org)

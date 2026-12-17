@@ -5,22 +5,25 @@ from decimal import Decimal
 from models import Sponsor
 from create_test_entries import *
 async def test_delete_sponsor(client: AsyncClient, db: AsyncSession):
+    api_key = await create_admin_api_key(db)
     test_sponsor = await create_test_sponsor(db)
-    response = await client.delete(f"/sponsor/{test_sponsor.sponsor_id}")
+    response = await client.delete(f"/sponsor/{test_sponsor.sponsor_id}", headers={"x-api-key":api_key})
     assert response.status_code == 200
     query = select(Sponsor).where(
         Sponsor.sponsor_id == test_sponsor.sponsor_id
     )
     result = await db.execute(query)
     assert result.scalar_one_or_none() is None
-async def test_delete_sponsor_not_found(client: AsyncClient):
-    response = await client.delete("/sponsor/999999")
+async def test_delete_sponsor_not_found(client: AsyncClient, db: AsyncSession):
+    api_key = await create_admin_api_key(db)
+    response = await client.delete("/sponsor/999999", headers={"x-api-key":api_key})
     assert response.status_code == 404
 async def test_update_sponsor_budget(client: AsyncClient, db: AsyncSession):
+    api_key = await create_admin_api_key(db)
     test_sponsor = await create_test_sponsor(db)
     response = await client.patch(
         f"/sponsor/{test_sponsor.sponsor_id}/budget",
-        params={"budget": "200000.00"}
+        params={"budget": "200000.00"}, headers={"x-api-key":api_key}
     )
     assert response.status_code == 200
     assert Decimal(response.json()["budget"]) == Decimal("200000.00")
@@ -30,16 +33,18 @@ async def test_update_sponsor_budget(client: AsyncClient, db: AsyncSession):
     result = await db.execute(query)
     updated_sponsor = result.scalar_one()
     assert updated_sponsor.budget == Decimal("200000.00")
-async def test_update_sponsor_budget_not_found(client: AsyncClient):
+async def test_update_sponsor_budget_not_found(client: AsyncClient, db: AsyncSession):
+    api_key = await create_admin_api_key(db)
     response = await client.patch(
         "/sponsor/999999/budget",
-        params={"budget": "200000.00"}
+        params={"budget": "200000.00"}, headers={"x-api-key":api_key}
     )
     assert response.status_code == 404
-async def test_update_sponsor_budget_negative(client: AsyncClient):
+async def test_update_sponsor_budget_negative(client: AsyncClient, db: AsyncSession):
+    api_key = await create_admin_api_key(db)
     response = await client.patch(
         "/sponsor/1/budget",
-        params={"budget": "-100.00"}
+        params={"budget": "-100.00"}, headers={"x-api-key":api_key}
     )
     assert response.status_code == 400
 async def test_sponsor_orginizer_analytics(client: AsyncClient, db: AsyncSession):
