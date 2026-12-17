@@ -1,7 +1,10 @@
+from datetime import datetime, timedelta, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 from httpx import AsyncClient
 from models.Game import Game
-from sqlalchemy import select, func
+from models.GameMatch import MatchStatus
+from models.Tournament import Tournament, TournamentStatus
+from sqlalchemy import delete, select, func
 
 from test.create_test_entries import *
 from test.orm_obj_to_dict import *
@@ -145,3 +148,123 @@ async def test_game_teams_offset_too_big(client: AsyncClient, db:AsyncSession):
     response = await client.get(f"/games/teams/{game.game_id}?offset=10")
 
     assert response.status_code == 406
+
+
+# GET /analitics/games/activity
+async def test_games_activity(client: AsyncClient, db: AsyncSession):
+    api_key = await create_admin_api_key(db)
+    game = await create_test_game(db, game_name="Test Game")
+    org = await create_test_orginizer(db)
+    tournament = await create_test_tournament(
+        db,
+        game.game_id,
+        org.orginizer_id,
+        start_date=datetime.now(timezone.utc) - timedelta(days=10),
+        status=TournamentStatus.HAPPENING,
+    )
+    await create_test_game_match(db, tournament.tournament_id, status=MatchStatus.FINISHED)
+
+    response = await client.get(
+        "/analitics/games/activity",
+        headers={"x-api-key": api_key},
+    )
+    assert response.status_code == 200
+    rankings = response.json()["rankings"]
+    assert rankings == [
+        {"rank": 1, "game_name": "Counter-Strike 2", "match_count": 3},
+        {"rank": 1, "game_name": "Dota 2", "match_count": 3},
+        {"rank": 2, "game_name": "Test Game", "match_count": 1},
+    ]
+
+    await db.rollback()
+
+
+async def test_games_activity_excludes_cancelled_and_old(client: AsyncClient, db: AsyncSession):
+    api_key = await create_admin_api_key(db)
+    game = await create_test_game(db, game_name="Test Game")
+    org = await create_test_orginizer(db)
+
+    cancelled_tournament = await create_test_tournament(
+        db,
+        game.game_id,
+        org.orginizer_id,
+        tournament_name="Test Tournament 1",
+        start_date=datetime.now(timezone.utc) - timedelta(days=5),
+        status=TournamentStatus.CANCELLED,
+    )
+    await create_test_game_match(
+        db, cancelled_tournament.tournament_id, status=MatchStatus.FINISHED
+    )
+
+    active_tournament = await create_test_tournament(
+        db,
+        game.game_id,
+        org.orginizer_id,
+        tournament_name="Test Tournament 2",
+        start_date=datetime.now(timezone.utc) - timedelta(days=5),
+        status=TournamentStatus.HAPPENING,
+    )
+    await create_test_game_match(
+        db, active_tournament.tournament_id, status=MatchStatus.CANCELLED
+    )
+
+    old_tournament = await create_test_tournament(
+        db,
+        game.game_id,
+        org.orginizer_id,
+        tournament_name="Test Tournament 3",
+        start_date=datetime.now(timezone.utc) - timedelta(days=400),
+        status=TournamentStatus.DONE,
+    )
+    await create_test_game_match(
+        db, old_tournament.tournament_id, status=MatchStatus.FINISHED
+    )
+
+    response = await client.get(
+        "/analitics/games/activity",
+        headers={"x-api-key": api_key},
+    )
+    assert response.status_code == 200
+    game_names = [row["game_name"] for row in response.json()["rankings"]]
+    assert "Test Game" not in game_names
+
+    await db.rollback()
+
+
+async def test_games_activity_no_api_key(client: AsyncClient, db: AsyncSession):
+    response = await client.get("/analitics/games/activity")
+    assert response.status_code == 401
+
+
+async def test_games_activity_fake_api_key(client: AsyncClient, db: AsyncSession):
+    response = await client.get(
+        "/analitics/games/activity",
+        headers={"x-api-key": fake_api_key},
+    )
+    assert response.status_code == 403
+
+
+async def test_games_activity_no_rights(client: AsyncClient, db: AsyncSession):
+    api_key = await create_regular_api_key(db)
+    response = await client.get(
+        "/analitics/games/activity",
+        headers={"x-api-key": api_key},
+    )
+    assert response.status_code == 403
+
+    await db.rollback()
+
+
+async def test_games_activity_no_tournaments(client: AsyncClient, db: AsyncSession):
+    api_key = await create_admin_api_key(db)
+    await db.execute(delete(Tournament))
+    await db.flush()
+
+    response = await client.get(
+        "/analitics/games/activity",
+        headers={"x-api-key": api_key},
+    )
+    assert response.status_code == 404
+    assert "за останній рік не було турнірів" in response.json()["detail"].lower()
+
+    await db.rollback()

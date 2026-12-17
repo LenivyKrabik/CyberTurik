@@ -30,6 +30,7 @@
   - `PATCH /matches/{match_id}/start`
   - `POST /matches/{match_id}/winner`
   - `PATCH /matches/{match_id}/cancel`
+  - `GET /analytics/games/activity`
 
 ## Драшпуль Олександр:
 

@@ -2,7 +2,7 @@ from models.Game import GameGenre, Game
 from models.GameTeam import GameTeam
 from models.Team import Team
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, text
 from array import array
 from schemas.games import CreateGameIn
 
@@ -58,4 +58,22 @@ class GamesRepository:
         request = select(Game).where(Game.game_name == name)
         answer = await db.execute(request)
         return answer.scalar_one_or_none()
-    
+
+    @staticmethod
+    async def rank_games_activity(db: AsyncSession):
+        request = text('''
+                SELECT
+                    DENSE_RANK() OVER (ORDER BY COUNT(gm.game_match_id) desc) as rank,
+                    g.game_name,
+                    COUNT(gm.game_match_id) as match_count
+                FROM game g
+                JOIN tournament t USING (game_id)
+                JOIN game_match gm USING (tournament_id)
+                WHERE t.status <> 'cancelled'
+                    AND gm.status <> 'cancelled'
+                    AND CURRENT_DATE <= t.start_date + INTERVAL '1 year'
+                GROUP BY g.game_name, g.game_id
+                ORDER BY rank asc, game_name asc;
+                ''')
+        res = await db.execute(request)
+        return res.mappings().all()

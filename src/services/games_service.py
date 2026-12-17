@@ -37,4 +37,8 @@ class GamesService:
             raise HTTPException(status_code=404, detail="Гри не існує")
         return game
             
-        
+    async def rank_games_activity(self, db: AsyncSession):
+        result = await GamesRepository.rank_games_activity(db)
+        if len(result)==0:
+            raise HTTPException(status_code=404, detail="За останній рік не було турнірів")
+        return result

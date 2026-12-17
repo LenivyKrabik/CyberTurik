@@ -537,6 +537,7 @@ POST /matches/{match_id}/winner - визначити переможця матч
 PATCH /matches/{match_id}/cancel - відмінити матч (Вимагає прав адміна)
 
 - Path: `match_id` (int)
+
 ```JSON
 {
   "match_id" : "int",
@@ -547,7 +548,6 @@ PATCH /matches/{match_id}/cancel - відмінити матч (Вимагає �
   "winner_id": "int | None"
 }
 ```
-
 
 ## /orginizers
 
@@ -564,3 +564,19 @@ GET /tournaments/analytics/financial - фінансовий рейтинг іг�
 
 - Input: без параметрів
 - Output: список ігор із полями `game_id`, `game_name`, `game_genre`, `tournaments_count`, `total_participating_teams`, `total_sponsor_budget`, `avg_sponsorship_size`, `budget_rank`, `market_share_percent`
+
+GET /analytics/games/activity - рейтинг популряності ігор по кількості проведених матчів
+
+- Output:
+
+```JSON
+{
+  "rankings" : [
+    {
+      "rank" : "int",
+      "game_name" : "str",
+      "matched_count" : "int"
+    }
+  ]
+}
+```
