@@ -14,6 +14,7 @@ app.include_router(games.router)
 app.include_router(teams.router)
 app.include_router(player.router)
 app.include_router(matches.router)
+app.include_router(analitics.router)
 
 @app.get("/ping", response_class = PlainTextResponse)
 async def ping():

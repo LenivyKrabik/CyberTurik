@@ -10,6 +10,8 @@ from schemas.tournament import TournamentCreateRequest, TournamentFullResponse
 from services.rights_checker import check_admin_rights
 from services.tournament_service import TournamentService
 
+tournament_service = TournamentService()
+
 router = APIRouter()
 
 
@@ -25,7 +27,7 @@ async def create_tournament(
     db: AsyncSession = Depends(getdb),
 ):
     await check_admin_rights(db, x_api_key)
-    return await TournamentService(db).create_tournament(payload)
+    return await tournament_service.create_tournament(db, payload)
 
 
 @router.patch("/tournaments/{tournament_id}/start", tags=["Tournaments"])
@@ -35,7 +37,7 @@ async def start_tournament(
     db: AsyncSession = Depends(getdb),
 ):
     await check_admin_rights(db, x_api_key)
-    return await TournamentService(db).start_tournament(tournament_id)
+    return await tournament_service.start_tournament(db, tournament_id)
 
 
 @router.delete("/tournaments/{tournament_id}", tags=["Tournaments"])
@@ -45,7 +47,7 @@ async def delete_tournament(
     db: AsyncSession = Depends(getdb),
 ):
     await check_admin_rights(db, x_api_key)
-    return await TournamentService(db).delete_cancelled_tournament(tournament_id)
+    return await tournament_service.delete_cancelled_tournament(db, tournament_id)
 
 
 @router.get("/tournaments/search", tags=["Tournaments"])
@@ -58,8 +60,8 @@ async def search_tournaments(
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(getdb),
 ):
-    return await TournamentService(db).search_tournaments(
-        q, game_id, status, date_from, limit, offset
+    return await tournament_service.search_tournaments(
+        db, q, game_id, status, date_from, limit, offset
     )
 
 
@@ -67,4 +69,4 @@ async def search_tournaments(
 async def get_games_financial_analytics(
     db: AsyncSession = Depends(getdb),
 ):
-    return await TournamentService(db).get_financial_analytics()
+    return await tournament_service.get_financial_analytics(db)

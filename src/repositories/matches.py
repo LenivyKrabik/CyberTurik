@@ -79,10 +79,4 @@ class MatchesRepository:
         await db.refresh(match)
         return match
 
-    @staticmethod
-    async def cancel_match(db: AsyncSession, match: GameMatch) -> GameMatch:
-        match.status = MatchStatus.CANCELLED
-        await db.commit()
-        await db.refresh(match)
-        return match
 
