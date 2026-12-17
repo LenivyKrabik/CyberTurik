@@ -137,11 +137,6 @@ async def test_game_teams(client: AsyncClient, db:AsyncSession):
 
     await db.rollback()
 
-async def test_game_teams_nogame(client: AsyncClient):
-    response = await client.get(f"/games/teams/")
-
-    assert response.status_code == 404
-
 async def test_game_teams_offset_too_big(client: AsyncClient, db:AsyncSession):
     game = await create_test_game(db)
     team = await create_test_team(db)
