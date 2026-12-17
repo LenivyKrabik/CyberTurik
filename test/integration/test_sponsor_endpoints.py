@@ -3,7 +3,7 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from decimal import Decimal
 from models import Sponsor
-from test.create_test_entries import *
+from create_test_entries import *
 async def test_delete_sponsor(client: AsyncClient, db: AsyncSession):
     test_sponsor = await create_test_sponsor(db)
     response = await client.delete(f"/sponsor/{test_sponsor.sponsor_id}")

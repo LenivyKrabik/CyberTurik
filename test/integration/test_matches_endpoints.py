@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from models import *
-from test.create_test_entries import *
-from test.orm_obj_to_dict import *
+from create_test_entries import *
+from orm_obj_to_dict import *
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession

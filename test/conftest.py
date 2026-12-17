@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from main import app
 from dbService import getdb
 from models import Base
-from test.mock_data import mock_data_sql
+from mock_data import mock_data_sql
 
 @pytest_asyncio.fixture
 async def db():

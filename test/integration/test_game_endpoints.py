@@ -6,8 +6,8 @@ from models.GameMatch import MatchStatus
 from models.Tournament import Tournament, TournamentStatus
 from sqlalchemy import delete, select, func
 
-from test.create_test_entries import *
-from test.orm_obj_to_dict import *
+from create_test_entries import *
+from orm_obj_to_dict import *
 
 fake_api_key = "56e3eac6-38ca-6767-87b1-58c1b52d2f05"
 

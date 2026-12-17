@@ -1,9 +1,9 @@
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
-from test.create_test_entries import *
+from create_test_entries import *
 from models.Team import Team
 from sqlalchemy import select, func
-from test.integration.test_game_endpoints import game_obj_to_dict
+from integration.test_game_endpoints import game_obj_to_dict
 
 def team_obj_to_dict(obj:Team):
     return {

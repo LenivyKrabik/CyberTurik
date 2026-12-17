@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from httpx import AsyncClient
 from sqlalchemy import select
 from models import Orginizer, Tournament
-from test.create_test_entries import *
+from create_test_entries import *
 async def test_get_all_orginizers(client: AsyncClient):
     response = await client.get("/orginizers/")
     assert response.status_code == 200

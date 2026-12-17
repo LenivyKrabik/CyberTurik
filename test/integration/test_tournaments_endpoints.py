@@ -13,14 +13,7 @@ from models.Sponsor import Sponsor
 from models.Team import Team
 from models.Tournament import Tournament, TournamentStatus
 from models.TournamentParticipation import TournamentParticipation
-from test.create_test_entries import (
-    create_admin_api_key,
-    create_regular_api_key,
-    create_test_game,
-    create_test_game_team,
-    create_test_orginizer,
-    create_test_team,
-)
+from create_test_entries import *
 
 FAKE_API_KEY = "56e3eac6-38ca-6767-87b1-58c1b52d2f05"
 
