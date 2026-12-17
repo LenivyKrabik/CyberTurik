@@ -15,6 +15,10 @@ class SponsorCreate(BaseModel):
     budget: Decimal = Field(..., gt=0)
 
 
+class OrginizerCreate(BaseModel):
+    orginizer_name:str=Field(...,min_length=1,max_length=34)
+
+
 class TournamentCreateRequest(BaseModel):
     game_id: int
     orginizer_id: int

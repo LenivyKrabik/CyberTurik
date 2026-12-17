@@ -1,0 +1,30 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+from dbService import getdb
+from sqlalchemy import select
+from models import Orginizer
+from schemas.tournament import OrginizerCreate
+from services.orginizer_service import OrginizerService
+orgServ=OrginizerService()
+router=APIRouter(prefix="/orginizers",tags=["Orginizer"])
+@router.get("/")
+async def orginizersGet(db:AsyncSession=Depends(getdb)):
+    return await orgServ.get_orginizers(db)
+@router.get("/{orginizer_name}")
+async def orginizerGetByName(
+    orginizer_name:str=Field(...,min_length=1,max_length=34),
+    db:AsyncSession=Depends(getdb)
+):
+    return await orgServ.get_orginizer_by_name(db,orginizer_name)
+@router.get("/{orginizer_name}/last_active")
+async def orginizerGetLastActivity(
+    orginizer_name:str=Field(...,min_length=1,max_length=34),
+    db:AsyncSession=Depends(getdb)
+):
+    return await orgServ.get_last_org_activity(db,orginizer_name)
+@router.post("/")
+async def orginizerNew(
+    data:OrginizerCreate,
+    db:AsyncSession=Depends(getdb)
+):
+    return await orgServ.create_org(db,data)
