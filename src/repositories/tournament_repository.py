@@ -15,12 +15,10 @@ from schemas.tournament import TournamentCreateRequest
 
 
 class TournamentRepository:
-    def __init__(self, db: AsyncSession):
-        self.db = db
 
-    # 1. CREATE
+    @staticmethod
     async def create_with_prizes_and_sponsors(
-        self, data: TournamentCreateRequest
+        db: AsyncSession, data: TournamentCreateRequest
     ) -> Tournament:
         tournament = Tournament(
             game_id=data.game_id,
@@ -29,15 +27,15 @@ class TournamentRepository:
             start_date=data.start_date,
             status=data.status,
         )
-        self.db.add(tournament)
-        await self.db.flush()
+        db.add(tournament)
+        await db.flush()
 
         if data.prizes:
             prizes = [
                 Prize(tournament_id=tournament.tournament_id, place=p.place, prize=p.prize)
                 for p in data.prizes
             ]
-            self.db.add_all(prizes)
+            db.add_all(prizes)
 
         if data.sponsors:
             sponsors = [
@@ -48,51 +46,63 @@ class TournamentRepository:
                 )
                 for s in data.sponsors
             ]
-            self.db.add_all(sponsors)
+            db.add_all(sponsors)
 
-        await self.db.flush()
+        await db.flush()
 
         stmt = (
             select(Tournament)
             .options(selectinload(Tournament.prizes), selectinload(Tournament.sponsors))
             .where(Tournament.tournament_id == tournament.tournament_id)
         )
-        res = await self.db.execute(stmt)
+        res = await db.execute(stmt)
         return res.scalar_one()
 
-    # 2. UPDATE (FOR UPDATE lock)
-    async def get_by_id_for_update(self, tournament_id: int) -> Optional[Tournament]:
+ 
+    @staticmethod
+    async def get_by_id_for_update(
+        db: AsyncSession, tournament_id: int
+    ) -> Optional[Tournament]:
         stmt = (
             select(Tournament)
             .where(Tournament.tournament_id == tournament_id)
             .with_for_update()
         )
-        res = await self.db.execute(stmt)
+        res = await db.execute(stmt)
         return res.scalar_one_or_none()
 
-    async def count_participants(self, tournament_id: int) -> int:
-        stmt = select(func.count()).select_from(TournamentParticipation).where(
-            TournamentParticipation.tournament_id == tournament_id
+    @staticmethod
+    async def count_participants(db: AsyncSession, tournament_id: int) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(TournamentParticipation)
+            .where(TournamentParticipation.tournament_id == tournament_id)
         )
-        res = await self.db.execute(stmt)
+        res = await db.execute(stmt)
         return res.scalar_one()
 
-    # 3. DELETE
-    async def count_finished_matches(self, tournament_id: int) -> int:
-        stmt = select(func.count()).select_from(GameMatch).where(
-            GameMatch.tournament_id == tournament_id,
-            GameMatch.status == MatchStatus.FINISHED,
+    #їїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїїї
+    @staticmethod
+    async def count_finished_matches(db: AsyncSession, tournament_id: int) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(GameMatch)
+            .where(
+                GameMatch.tournament_id == tournament_id,
+                GameMatch.status == MatchStatus.FINISHED,
+            )
         )
-        res = await self.db.execute(stmt)
+        res = await db.execute(stmt)
         return res.scalar_one()
 
-    async def hard_delete(self, tournament_id: int) -> None:
+    @staticmethod
+    async def hard_delete(db: AsyncSession, tournament_id: int) -> None:
         stmt = delete(Tournament).where(Tournament.tournament_id == tournament_id)
-        await self.db.execute(stmt)
+        await db.execute(stmt)
 
-    # 4. УНІВЕРСАЛЬНИЙ ПОШУК ТА ФІЛЬТРАЦІЯ (за назвою, грою, статусом, датою)
+    @staticmethod
     async def search_tournaments(
-        self,
+        db: AsyncSession,
         query: Optional[str] = None,
         game_id: Optional[int] = None,
         status: Optional[TournamentStatus] = None,
@@ -113,7 +123,7 @@ class TournamentRepository:
             .join(Game, Tournament.game_id == Game.game_id)
             .join(Orginizer, Tournament.orginizer_id == Orginizer.orginizer_id)
         )
-        
+
         if query:
             stmt = stmt.where(Tournament.tournament_name.ilike(f"%{query}%"))
         if game_id is not None:
@@ -124,11 +134,11 @@ class TournamentRepository:
             stmt = stmt.where(Tournament.start_date >= date_from)
 
         stmt = stmt.order_by(Tournament.start_date.asc()).limit(limit).offset(offset)
-        res = await self.db.execute(stmt)
+        res = await db.execute(stmt)
         return res.mappings().all()
 
-    # 5. ANALYTICAL SELECT
-    async def get_games_financial_analytics(self) -> Sequence[dict]:
+    @staticmethod
+    async def get_games_financial_analytics(db: AsyncSession) -> Sequence[dict]:
         sql = text("""
             WITH game_financials AS (
                 SELECT 
@@ -163,11 +173,13 @@ class TournamentRepository:
             FROM game_financials
             ORDER BY budget_rank ASC, total_participating_teams DESC;
         """)
-        res = await self.db.execute(sql)
+        res = await db.execute(sql)
         return res.mappings().all()
 
-    async def get_tournament_by_id(self, tournament_id: int) -> Tournament | None:
+    @staticmethod
+    async def get_tournament_by_id(
+        db: AsyncSession, tournament_id: int
+    ) -> Tournament | None:
         query = select(Tournament).where(Tournament.tournament_id == tournament_id)
-        res = await self.db.execute(query)
+        res = await db.execute(query)
         return res.scalar_one_or_none()
-
