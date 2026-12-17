@@ -130,7 +130,34 @@ POST /tournaments/{tournament_id}/newMatch - новий матч між кома
 POST /tournaments/{tournament_id}/end - завершити турнір та визначити місця
 POST /tournaments/{tournament_id}/status - змінити статут турніру
 POST /tournaments/{tournament_id}/newSponsor - додати спонсора
-
+POST /tournaments/newAndOrginizer - новий турнір і його організатор
+Input:
+```JSON
+{
+  "orginizer_name": "str",
+  "game_id": "int",
+  "tournament_name": "str",
+  "start_date": "datetime",
+  "status": "TournamentStatus"
+}
+```
+Output:
+```JSON
+{
+  "orginizer": {
+    "orginizer_id": "int",
+    "orginizer_name": "str"
+  },
+  "tournament": {
+    "tournament_id": "int",
+    "game_id": "int",
+    "orginizer_id": "int",
+    "tournament_name": "str",
+    "start_date": "datetime",
+    "status": "TournamentStatus"
+  }
+}
+```
 ## /matches
 
 POST /matches/{match_id}/winer - визначити переможця матчу
@@ -138,17 +165,88 @@ POST /matches/{match_id}/winer - визначити переможця матч�
 ## /orginizers
 
 GET /orginizers - всі організатори
+Output:
+```JSON
+  {
+    "orginizer_id": "int",
+    "orginizer_name": "str"
+  }
+```
 
 GET /orginizers/{orginizer_name} - інформація про організатора
-GET /orginizers/{orginizer_name}/last_active - остання активність організатора
+Path: `orginizer_name` (str, 1–34 characters)
+Output:
+```JSON
+{
+  "orginizer_id": "int",
+  "orginizer_name": "str"
+}
+```
 
-POST /orginizers/new - новий організатор
-POST /orginizers/newAndTournament - новий організатор і турнір
+GET /orginizers/{orginizer_name}/last_active - остання активність організатора
+Path: `orginizer_name` (str, 1–34 characters)
+Output:
+```JSON
+{
+  "orginizer_name": "str",
+  "start_date": "datetime"
+}
+```
+
+POST /orginizers - новий організатор
+Input:
+```JSON
+{
+  "orginizer_name": "str"
+}
+```
+Output:
+```JSON
+{
+  "orginizer_id": "int",
+  "orginizer_name": "str"
+}
+```
 
 ## /sponsors
 
 DELETE /sponsors/{sponsor_id} - видалити спонсора
-PATCH /sponsors/{sponsor_id}/budget - оновити бюджет спонсора
+Path: `sponsor_id` (int)
+Output:
+```JSON
+{
+  "sponsor_id": "int",
+  "sponsor_name": "str",
+  "budget": "Decimal",
+  "tournament_id": "int"
+}
+```
+
+PATCH /sponsor/{sponsor_id}/budget - оновити бюджет спонсора
+Path: `sponsor_id` (int)
+Query: `budget` (Decimal)
+Output:
+```JSON
+{
+  "sponsor_id": "int",
+  "sponsor_name": "str",
+  "budget": "Decimal",
+  "tournament_id": "int"
+}
+```
+
+GET /sponsor/filter - пошук спонсорів за мінімальним бюджетом
+Query: `min_budget` (Decimal, default 0), `limit` (int, default 20)
+Output:
+```JSON
+{
+  "sponsor_id": "int",
+  "sponsor_name": "str",
+  "budget": "Decimal",
+  "tournament_id": "int",
+  "tournament_name": "str"
+}
+```
 
 
 ## /analitics
@@ -157,3 +255,15 @@ GET /tournaments/analytics/financial - фінансовий рейтинг іг�
 
 - Input: без параметрів
 - Output: список ігор із полями `game_id`, `game_name`, `game_genre`, `tournaments_count`, `total_participating_teams`, `total_sponsor_budget`, `avg_sponsorship_size`, `budget_rank`, `market_share_percent`
+
+GET /sponsor/analytics/orginizer - аналітика спонсорів за організаторами
+Output:
+```JSON
+{
+  "orginizer_id": "int",
+  "orginizer_name": "str",
+  "sponsor_count": "int",
+  "total_budget": "Decimal",
+  "average_budget": "Decimal"
+}
+```
