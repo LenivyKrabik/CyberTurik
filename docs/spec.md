@@ -448,14 +448,106 @@ DELETE /tournaments/{tournament_id} - жорстке видалення скас
 - Output: `{"deleted_tournament_id": int}`
 
 POST /tournaments/new - новйи турнір
-POST /tournaments/{tournament_id}/newMatch - новий матч між командами
 POST /tournaments/{tournament_id}/end - завершити турнір та визначити місця
 POST /tournaments/{tournament_id}/status - змінити статут турніру
 POST /tournaments/{tournament_id}/newSponsor - додати спонсора
 
 ## /matches
 
-POST /matches/{match_id}/winer - визначити переможця матчу
+GET /matches/{match_id} - інформація про матч
+
+- Path: `match_id` (int)
+- Output:
+
+```JSON
+{
+  "match_id" : "int",
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
+  "status": "MatchStatus",
+  "winner_id": "int | None"
+}
+```
+
+POST /matches/new - новий матч (Вимагає прав адміна)
+
+- Input:
+
+```JSON
+{
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
+  "match_date" : "datetimez"
+}
+```
+
+- Output:
+
+```JSON
+{
+  "match_id" : "int",
+  "tournmanet_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
+  "match_date" : "datetimez"
+}
+```
+
+PATCH /matches/{match_id}/start - почати матч (Вимагає прав адміна)
+
+- Path: `match_id` (int)
+- Output:
+
+```JSON
+{
+  "match_id" : "int",
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
+  "match_date" : "datetimez"
+}
+```
+
+POST /matches/{match_id}/winner - визначити переможця матчу (Вимагає прав адміна)
+
+- Path: `match_id` (int)
+- Input:
+
+```JSON
+{
+  "team_id" : "int"
+}
+```
+
+- Output:
+
+```JSON
+{
+  "match_id" : "int",
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
+  "status": "MatchStatus",
+  "winner_id": "int | None"
+}
+```
+
+PATCH /matches/{match_id}/cancel - відмінити матч (Вимагає прав адміна)
+
+- Path: `match_id` (int)
+```JSON
+{
+  "match_id" : "int",
+  "tournament_id" : "int",
+  "team1_id" : "int",
+  "team2_id" : "int",
+  "status": "MatchStatus",
+  "winner_id": "int | None"
+}
+```
+
 
 ## /orginizers
 
