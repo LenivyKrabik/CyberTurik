@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
 from dbService import getdb
@@ -7,17 +7,26 @@ from decimal import Decimal
 from models import Sponsor
 from schemas import OrgTourPost
 from services.sponsor_service import SponsorService
+from typing import Annotated
+from uuid import UUID
 sponsServ=SponsorService()
 router=APIRouter(prefix="/sponsor",tags=["Sponsor"])
 @router.patch("/{sponsor_id}/budget")
 async def updateBudget(
     sponsor_id:int,
     budget:Decimal,
+    x_api_key: Annotated[UUID | None, Header()] = None,
     db:AsyncSession=Depends(getdb)
 ):
+    await check_admin_rights(db,x_api_key)
     return await sponsServ.update_budget(db,sponsor_id,budget)
 @router.delete("/{sponsor_id}")
-async def removeSponsor(sponsor_id:int,db:AsyncSession=Depends(getdb)):
+async def removeSponsor(
+    sponsor_id:int,
+    x_api_key: Annotated[UUID | None, Header()] = None,
+    db:AsyncSession=Depends(getdb)
+):
+    await check_admin_rights(db,x_api_key)
     return await sponsServ.remove_sponsor(db,sponsor_id)
 @router.get("/analytics/orginizer")
 async def orginizerAnalytics(db:AsyncSession=Depends(getdb)):

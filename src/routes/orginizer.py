@@ -1,10 +1,12 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Header
 from sqlalchemy.ext.asyncio import AsyncSession
 from dbService import getdb
 from sqlalchemy import select
 from models import Orginizer
 from schemas.tournament import OrginizerCreate
 from services.orginizer_service import OrginizerService
+from typing import Annotated
+from uuid import UUID
 orgServ=OrginizerService()
 router=APIRouter(prefix="/orginizers",tags=["Orginizer"])
 @router.get("/")
@@ -25,6 +27,8 @@ async def orginizerGetLastActivity(
 @router.post("/")
 async def orginizerNew(
     data:OrginizerCreate,
+    x_api_key: Annotated[UUID | None, Header()] = None,
     db:AsyncSession=Depends(getdb)
 ):
+    await check_admin_rights(db,x_api_key)
     return await orgServ.create_org(db,data)
