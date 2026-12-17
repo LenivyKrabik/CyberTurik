@@ -1,3 +1,3 @@
-from sponsor_service import SponsorService
-from games_service import GamesService
-from tournament_service import TournamentService
+from services.sponsor_service import SponsorService
+from services.games_service import GamesService
+from services.tournament_service import TournamentService
