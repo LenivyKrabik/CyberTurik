@@ -1,6 +1,6 @@
 # Шляхи (API Specification)
 
-Специфікація ендпоінтів **CyberTurik**. Усі захищені маршрути вимагають заголовок `x-api-key: <uuid>` із правами `admin` у таблиці `api_key`.
+Специфікація ендпоінтів **CyberTurik**.
 
 ## Загальні
 
@@ -51,7 +51,7 @@
 }
 ```
 
-### `POST /players/new` *(Вимагає прав адміна)*
+### `POST /players/new`
 Додати нового гравця.
 
 - Input:
@@ -79,7 +79,7 @@
 }
 ```
 
-### `POST /players/{player_id}/retire` *(Вимагає прав адміна)*
+### `POST /players/{player_id}/retire`
 Завершити кар'єру гравця (виставляє `leave_date` для всіх активних командних складів).
 
 - Path: `player_id` (`int`)
@@ -92,7 +92,7 @@
 }
 ```
 
-### `POST /players/{player_id}/joinTeam` *(Вимагає прав адміна)*
+### `POST /players/{player_id}/joinTeam`
 Додати гравця до командного складу в конкретній грі.
 
 - Path: `player_id` (`int`)
@@ -120,7 +120,7 @@
 }
 ```
 
-### `POST /players/{player_id}/leaveTeam` *(Вимагає прав адміна)*
+### `POST /players/{player_id}/leaveTeam`
 Прибрати гравця з командного складу.
 
 - Path: `player_id` (`int`)
@@ -146,7 +146,7 @@
 }
 ```
 
-### `PATCH /players/{player_id}/changeTeam` *(Вимагає прав адміна)*
+### `PATCH /players/{player_id}/changeTeam`
 Змінити команду гравця в межах дисципліни.
 
 - Path: `player_id` (`int`)
@@ -174,7 +174,7 @@
 }
 ```
 
-### `PATCH /players/{player_id}/promote` *(Вимагає прав адміна)*
+### `PATCH /players/{player_id}/promote`
 Підвищити гравця до `Captain` та понизити попереднього капітана до `Player`.
 
 - Path: `player_id` (`int`)
@@ -201,7 +201,7 @@
 }
 ```
 
-### `PATCH /players/{player_id}/demote` *(Вимагає прав адміна)*
+### `PATCH /players/{player_id}/demote`
 Понизити гравця з `Captain` до `Player`.
 
 - Path: `player_id` (`int`)
@@ -228,7 +228,7 @@
 }
 ```
 
-### `DELETE /players/{player_id}` *(Вимагає прав адміна)*
+### `DELETE /players/{player_id}`
 Видалити гравця.
 
 - Path: `player_id` (`int`)
@@ -327,7 +327,7 @@
 }
 ```
 
-### `POST /teams/new` *(Вимагає прав адміна)*
+### `POST /teams/new`
 Додати нову команду.
 
 - Input:
@@ -349,7 +349,7 @@
 }
 ```
 
-### `POST /teams/{team_id}/newGame` *(Вимагає прав адміна)*
+### `POST /teams/{team_id}/newGame`
 Створити новий склад команди для обраної гри разом зі списком гравців.
 
 - Path: `team_id` (`int`)
@@ -425,7 +425,7 @@
 }
 ```
 
-### `POST /games/new` *(Вимагає прав адміна)*
+### `POST /games/new`
 Додати нову відслідковувану гру.
 
 - Input:
@@ -463,7 +463,7 @@
   - `offset` (`int`, default `0`, `>= 0`)
 - Output: список об'єктів з полями `tournament_id`, `tournament_name`, `start_date`, `status`, `game_id`, `game_name`, `orginizer_name`
 
-### `POST /tournaments/` *(Вимагає прав адміна)*
+### `POST /tournaments/`
 Створити турнір разом із призовим фондом та спонсорами в одній транзакції.
 
 - Input:
@@ -516,7 +516,7 @@
 }
 ```
 
-### `PATCH /tournaments/{tournament_id}/start` *(Вимагає прав адміна)*
+### `PATCH /tournaments/{tournament_id}/start`
 Запустити турнір (зміна статусу на `happening` з блокуванням `FOR UPDATE` та перевіркою наявності >= 2 команд).
 
 - Path: `tournament_id` (`int`)
@@ -529,7 +529,7 @@
 }
 ```
 
-### `DELETE /tournaments/{tournament_id}` *(Вимагає прав адміна)*
+### `DELETE /tournaments/{tournament_id}`
 Жорстке видалення скасованого (`cancelled`) турніру без завершених матчів із каскадним очищенням залежних записів.
 
 - Path: `tournament_id` (`int`)
@@ -541,7 +541,7 @@
 }
 ```
 
-### `POST /tournaments/newAndOrginizer` *(Вимагає прав адміна)*
+### `POST /tournaments/newAndOrginizer`
 Створити нового організатора та турнір для нього в одній транзакції.
 
 - Input:
@@ -585,7 +585,7 @@
 }
 ```
 
-### `POST /matches/new` *(Вимагає прав адміна)*
+### `POST /matches/new`
 Створити новий матч.
 
 - Input:
@@ -611,7 +611,7 @@
 }
 ```
 
-### `PATCH /matches/{match_id}/start` *(Вимагає прав адміна)*
+### `PATCH /matches/{match_id}/start`
 Почати матч (зміна статусу на `in progress`).
 
 - Path: `match_id` (`int`)
@@ -627,7 +627,7 @@
 }
 ```
 
-### `POST /matches/{match_id}/winner` *(Вимагає прав адміна)*
+### `POST /matches/{match_id}/winner`
 Визначити переможця матчу (зміна статусу на `finished`).
 
 - Path: `match_id` (`int`)
@@ -652,7 +652,7 @@
 }
 ```
 
-### `PATCH /matches/{match_id}/cancel` *(Вимагає прав адміна)*
+### `PATCH /matches/{match_id}/cancel`
 Відмінити матч (зміна статусу на `cancelled`).
 
 - Path: `match_id` (`int`)
@@ -704,7 +704,7 @@
 }
 ```
 
-### `POST /orginizers/` *(Вимагає прав адміна)*
+### `POST /orginizers/`
 Створити нового організатора.
 
 - Input:
@@ -728,7 +728,7 @@
 
 ## `/sponsor`
 
-### `PATCH /sponsor/{sponsor_id}/budget` *(Вимагає прав адміна)*
+### `PATCH /sponsor/{sponsor_id}/budget`
 Оновити бюджет спонсора.
 
 - Path: `sponsor_id` (`int`)
@@ -744,7 +744,7 @@
 }
 ```
 
-### `DELETE /sponsor/{sponsor_id}` *(Вимагає прав адміна)*
+### `DELETE /sponsor/{sponsor_id}`
 Видалити спонсора.
 
 - Path: `sponsor_id` (`int`)
@@ -774,7 +774,7 @@
 
 ## Аналітика
 
-### `GET /analitics/games/activity` *(Вимагає прав адміна)*
+### `GET /analitics/games/activity`
 Рейтинг популярності ігор за кількістю проведених матчів за останній рік.
 
 - Output:
