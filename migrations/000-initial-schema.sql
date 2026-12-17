@@ -206,7 +206,7 @@ CREATE TABLE tournament_participation(
 	place INT,
 
 	CONSTRAINT pk_tournament_participation
-	PRIMARY KEY (tournament_id, place),
+	PRIMARY KEY (tournament_id, game_team_id),
 
 	CONSTRAINT fk_tournament_id
 	FOREIGN KEY (tournament_id)
