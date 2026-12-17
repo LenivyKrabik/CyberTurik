@@ -165,3 +165,9 @@ class TournamentRepository:
         """)
         res = await self.db.execute(sql)
         return res.mappings().all()
+
+    async def get_tournament_by_id(self, tournament_id: int) -> Tournament | None:
+        query = select(Tournament).where(Tournament.tournament_id == tournament_id)
+        res = await self.db.execute(query)
+        return res.scalar_one_or_none()
+
