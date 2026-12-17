@@ -37,7 +37,7 @@ class MatchesService:
         return self._build_match_out(rows)
 
     async def create_match(self, db: AsyncSession, match_data: CreateMatchIn) -> CreateMatchOut:
-        tournament = await TournamentRepository(db).get_tournament_by_id(match_data.tournament_id)
+        tournament = await TournamentRepository.get_tournament_by_id(db, match_data.tournament_id)
         if tournament is None:
             raise HTTPException(status_code=404, detail="Турніру не існує")
 
