@@ -24,13 +24,17 @@ class GamesService:
         return answer
 
     async def create_game(self, db: AsyncSession, game_data: CreateGameIn):
-        try:
-            game = await GamesRepository.create_game(db, game_data)
-        except IntegrityError as e:
-            raise HTTPException(status_code=409, detail="Гра вже існує") from e
-        except DataError as e:
-            raise HTTPException(status_code=400, details="Щось не так з назвою") from e
+        game_data.game_name = game_data.game_name.strip()
+        check = await GamesRepository.game_name_exist(db, game_data.game_name)
+        if check:
+            raise HTTPException(status_code=409, detail="Гра вже існує")
+        game = await GamesRepository.create_game(db, game_data)
+        return game
 
+    async def get_game_info(self, db: AsyncSession, game_id: int):
+        game = await GamesRepository.game_id_exist(db, game_id)
+        if game is None:
+            raise HTTPException(status_code=404, detail="Гри не існує")
         return game
             
         

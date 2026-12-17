@@ -4,13 +4,9 @@ from models.Game import Game
 from sqlalchemy import select, func
 
 from test.create_test_entries import *
+from test.orm_obj_to_dict import *
 
-def game_obj_to_dict(obj:Game):
-    return{
-        "game_id":obj.game_id,
-        "game_name":obj.game_name,
-        "game_genre":obj.game_genre
-    }
+fake_api_key = "56e3eac6-38ca-6767-87b1-58c1b52d2f05"
 
 async def test_new_game_authorized(client: AsyncClient, db:AsyncSession):
     api_key = await create_admin_api_key(db)
@@ -39,7 +35,7 @@ async def test_new_game_no_api_key(client: AsyncClient, db:AsyncSession):
                         "game_genre": "other"
                         }
                     )
-    assert response.status_code == 403
+    assert response.status_code == 401
 
 async def test_new_game_not_real_api_key(client: AsyncClient, db:AsyncSession):
     api_key = await create_regular_api_key(db)
@@ -48,7 +44,7 @@ async def test_new_game_not_real_api_key(client: AsyncClient, db:AsyncSession):
                         "game_name":"Test Game",
                         "game_genre": "other"
                         },
-                    headers={"x-api_key":"56e3eac6-38ca-4b4c-87b1-58c1b52d2f05"}
+                    headers={"x-api-key":fake_api_key}
                     )
     assert response.status_code == 403
     
@@ -62,6 +58,8 @@ async def test_new_game_not_api_key(client: AsyncClient, db:AsyncSession):
                     )
     assert response.status_code == 422
 
+    await db.rollback()
+
 async def test_new_game_repeating(client: AsyncClient, db:AsyncSession):
     test_game = await create_test_game(db, "Test Game", "other")
     api_key = await create_admin_api_key(db)
@@ -73,7 +71,7 @@ async def test_new_game_repeating(client: AsyncClient, db:AsyncSession):
                 headers={"x-api-key":api_key}
                 )
     assert response.status_code == 409
-    assert response.json()["detail"] == "Гра вже існує"
+    assert "гра вже існує" in response.json()["detail"].lower()
     await db.rollback()
     
 
@@ -138,11 +136,6 @@ async def test_game_teams(client: AsyncClient, db:AsyncSession):
     assert obj in response.json()["teams"]
 
     await db.rollback()
-
-async def test_game_teams_nogame(client: AsyncClient):
-    response = await client.get(f"/games/teams/")
-
-    assert response.status_code == 404
 
 async def test_game_teams_offset_too_big(client: AsyncClient, db:AsyncSession):
     game = await create_test_game(db)

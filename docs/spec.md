@@ -10,27 +10,336 @@ GET /testdb - тест роботи бд (треба прибрати, тест�
 
 GET /players - всі гравці
 
-GET /players/{nickname} - дані про конкретного гравця
+- Query: `nickname` (str, optional), `limit` (int, default 20), `offset` (int, default 0)
+- Output:
 
-POST /players/new - додати нового гравця
-POST /players/{nickname}/retire - закінчити кар'єру гравця
-POST /players/{nickname}/joinTeam - додати до команди
-POST /players/{nickname}/leaveTeam - прибрати з команди
-POST /players/{nickname}/changeTeam - змінити команду гравця
-POST /player/{nickname}/promote - підвищити гравця до командира
-POST /player/{nickname}/demote - понизити гравця з командира
+```JSON
+{
+  "players" : [
+    {
+      "player_id" : "int",
+      "nickname" : "str",
+    }
+  ]
+}
+```
+
+GET /players/{player_id} - дані про конкретного гравця
+
+- Path: `player_id` (int)
+- Output:
+
+```JSON
+{
+  "player_id" : "int",
+  "nickname" : "str",
+  "first_name" : "str",
+  "last_name" : "str",
+  "date_of_birth" : "date",
+  "country" : "CountryEnum"
+}
+```
+
+POST /players/new - додати нового гравця (Вимагає прав адміна)
+
+- Input:
+
+```JSON
+{
+  "nickname" : "str",
+  "first_name" : "str",
+  "last_name" : "str",
+  "date_of_birth" : "date",
+  "country" : "CountryEnum"
+}
+```
+
+- Output:
+
+```JSON
+{
+  "player_id" : "int",
+  "nickname" : "str",
+  "first_name" : "str",
+  "last_name" : "str",
+  "date_of_birth" : "date",
+  "country" : "CountryEnum"
+}
+```
+
+POST /players/{player_id}/retire - закінчити кар'єру гравця (Вимагає прав адміна)
+
+- Path: `player_id` (int)
+- Output:
+
+```JSON
+{
+  "player_id" : "int",
+  "nickname" : "str"
+}
+```
+
+POST /players/{player_id}/joinTeam - додати до команди (Вимагає прав адміна)
+
+- Path: `player_id` (int)
+- Input:
+
+```JSON
+{
+  "team_id" : "int",
+  "game_id" : "int",
+  "team_role" : "RoleEnum(optional)",
+  "join_date" : "date(optional)"
+}
+```
+
+- Output:
+
+```JSON
+{
+  "player_id" : "int",
+  "nickname" : "str",
+  "team_id" : "int",
+  "team_name" : "str",
+  "game_id" : "int",
+  "game_name" : "str",
+}
+```
+
+POST /players/{player_id}/leaveTeam - прибрати з команди (Вимагає прав адміна)
+
+- Path: `player_id` (int)
+- Input:
+
+```JSON
+{
+  "team_id" : "int",
+  "game_id" : "int"
+}
+```
+
+- Output:
+
+```JSON
+{
+  "player_id" : "int",
+  "nickname" : "str",
+  "team_id" : "int",
+  "team_name" : "str",
+  "game_id" : "int",
+  "game_name" : "str",
+}
+```
+
+PATCH /players/{player_id}/changeTeam - змінити команду гравця (Вимагає прав адміна)
+
+- Path: `player_id` (int)
+- Input:
+
+```JSON
+{
+  "game_id" : "int",
+  "new_team_id" : "int",
+  "role" : "RoleEnum(optional)"
+}
+```
+
+- Output:
+
+```JSON
+{
+  "player_id" : "int",
+  "nickname" : "str",
+  "role" : "RoleEnum",
+  "team_id" : "int",
+  "team_name" : "str",
+  "game_id" : "int",
+  "game_name" : "str",
+}
+```
+
+PATCH /player/{player_id}/promote - підвищити гравця до командира та понизити колишнього командира(Вимагає прав адміна)
+
+- Path: `player_id` (int)
+- Input:
+
+```JSON
+{
+  "team_id" : "int",
+  "game_id" : "int",
+}
+```
+
+- Output:
+
+```JSON
+{
+  "player_id" : "int",
+  "nickname" : "str",
+  "role" : "RoleEnum",
+  "team_id" : "int",
+  "team_name" : "str",
+  "game_id" : "int",
+  "game_name" : "str",
+}
+```
+
+PATCH /player/{player_id}/demote - понизити гравця з командира (Вимагає прав адміна)
+
+- Path: `player_id` (int)
+- Input:
+
+```JSON
+{
+  "team_id" : "int",
+  "game_id" : "int",
+}
+```
+
+- Output:
+
+```JSON
+{
+  "player_id" : "int",
+  "nickname" : "str",
+  "role" : "RoleEnum",
+  "team_id" : "int",
+  "team_name" : "str",
+  "game_id" : "int",
+  "game_name" : "str",
+}
+```
+
+DELETE /player/{player_id} - видалити гравця (Вимагає прав адміна)
+
+- Path: `player_id` (int)
+- Output:
+
+```JSON
+{
+  "player_id" : "int",
+  "nickname" : "str",
+  "first_name" : "str",
+  "last_name" : "str",
+  "date_of_birth" : "date",
+  "country" : "CountryEnum"
+}
+```
 
 ## /teams
 
 GET /teams - всі команди
 
-GET /teams/{team_name} - інформація про команду
+- Query: `name` (str, optional), `country` (str, optional), `limit` (int, default 20), `offset` (int, default 0)
+- Output:
 
-GET /teams/{team_name}/{game_name} - інформація про команду з дисципліни
-GET /teams/{team_name}/{game_name}/lastActive - остання активність команди у грі
+```JSON
+{
+  "teams" : [
+    {
+      "team_id": "int",
+      "team_name": "str",
+      "team_country": "CountryEnum"
+    }
+  ]
+}
+```
 
-POST /teams/newteam - додати нову команду
-POST /teams/{team_name}/newGame - додати гру команді
+GET /teams/{team_id} - інформація про команду
+
+- Path: `team_id` (int)
+- Output:
+
+```JSON
+{
+  "team_id" : "int",
+  "team_name" : "str",
+  "country" : "CountryEnum",
+  "games" : [
+    {
+      "game_id" : "int",
+      "game_name" : "str",
+      "game_genre" : "GameGenre"
+    }
+  ]
+}
+```
+
+GET /teams/{team_id}/{game_id} - інформація про команду з дисципліни
+
+- Path: `team_id` (int), `game_id` (int)
+- Output:
+
+```JSON
+{
+  "team_id": "int",
+  "team_name": "str",
+  "game_id": "int",
+  "game_name": "str",
+  "players": [
+    {
+      "player_id": "int",
+      "nickname": "str",
+      "role": "RoleEnum",
+      "join_date": "date"
+    }
+  ]
+}
+```
+
+GET /teams/{team_id}/{game_id}/lastActive - остання активність команди у грі
+
+- Path: `team_id` (int), `game_id` (int)
+- Output:
+
+```JSON
+{
+  "game_id" : "int",
+  "game_name" : "str",
+  "team_id" : "int",
+  "team_name" : "str",
+  "last_active" : "date"
+}
+```
+
+POST /teams/new - додати нову команду (Вимагає прав адміна)
+
+- Input:
+
+```JSON
+{
+  "team_name" : "str",
+  "team_country" : "CountryEnum"
+}
+```
+
+- Output:
+
+```JSON
+{
+  "team_id" : "int",
+  "team_name" : "str",
+  "team_country" : "CountryEnum"
+}
+```
+
+POST /teams/{team_id}/newGame - додати гру команді (Вимагає прав адміна)
+
+- Path: `team_id` (int)
+- Input:
+
+```JSON
+{
+  "game_id" : "int",
+  "players" : [
+    {
+      "player_id" : "int",
+      "role" : "RoleEnum(optional)",
+      "join_date" : "date(optional)"
+    }
+  ]
+}
+```
 
 ## /games
 
@@ -86,6 +395,19 @@ POST /games/new - додати нову відслідковуєму гру (В�
   "game_id" : "int",
   "game_name" : "str",
   "game_genre" : "GameGenre"
+}
+```
+
+GET /games/{game_id} - інформація про гру
+
+- Path: `game_id` (int)
+- Output:
+
+```JSON
+{
+  "game_id" : "int",
+  "game_name" : "str",
+  "game_genre": "GameGenre"
 }
 ```
 

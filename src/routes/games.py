@@ -30,6 +30,13 @@ async def getGameTeams(
     ):
     return {"teams" : await games_service.get_game_teams(db, game_id, limit, offset)}
 
+@router.get("/{game_id}")
+async def getGameInfo(
+    game_id: int,
+    db: AsyncSession = Depends(getdb)
+    ):
+    return await games_service.get_game_info(db, game_id)
+
 @router.post("/new", response_model=CreateGameOut)
 async def addNewGame(
     game_data: CreateGameIn,

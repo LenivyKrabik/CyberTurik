@@ -6,14 +6,15 @@ from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse
 
 
-from routes import root, tournament, games, sponsor
+from routes import root, tournament, games, teams, player, sponsor
 
 app = FastAPI()
 app.include_router(root.router)
 app.include_router(tournament.router)  
 app.include_router(games.router)
+app.include_router(teams.router)
+app.include_router(player.router)
 app.include_router(sponsor.router)
-
 @app.get("/ping", response_class = PlainTextResponse)
 async def ping():
     return "Hello world!"
