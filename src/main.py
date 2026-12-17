@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse
 
 
-from routes import tournament, games, teams, player, matches
+from routes import tournament, games, teams, player, matches, analitics
 
 app = FastAPI()
 app.include_router(tournament.router)  
