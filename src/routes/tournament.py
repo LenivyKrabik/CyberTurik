@@ -9,6 +9,7 @@ from models.Tournament import TournamentStatus
 from schemas.tournament import TournamentCreateRequest, TournamentFullResponse
 from services.rights_checker import check_admin_rights
 from services.tournament_service import TournamentService
+from schemas import TournamentAndOrginizerCreate
 
 tournament_service = TournamentService()
 
@@ -78,4 +79,4 @@ async def createOrgAndTour(
     db:AsyncSession=Depends(getdb)
 ):
     await check_admin_rights(db,x_api_key)
-    return await TournamentService(db).create_with_orginizer(db,data)
+    return await tournament_service.create_with_orginizer(db, data)

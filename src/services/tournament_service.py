@@ -105,11 +105,11 @@ class TournamentService:
     async def get_financial_analytics(self, db: AsyncSession):
         return await TournamentRepository.get_games_financial_analytics(db)
 
-    async def create_with_orginizer(self,db:AsyncSession,data:TournamentAndOrginizerCreate):
+    async def create_with_orginizer(self,db:AsyncSession, data:TournamentAndOrginizerCreate):
         try:
-            org,tour=await self.repo.create_with_orginizer(db,data)
+            org,tour=await TournamentRepository.create_with_orginizer(db,data)
             await db.commit()
         except IntegrityError as e:
-            db.rollback()
+            await db.rollback()
             raise HTTPException(status_code=409) from e
         return org,tour

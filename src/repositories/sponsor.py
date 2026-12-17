@@ -1,7 +1,7 @@
-from models.Sponsor import *
+from models import *
 from sqlalchemy.ext.asyncio import AsyncSession
 from decimal import Decimal
-from sqlalchemy import select
+from sqlalchemy import select, func
 from array import array
 class SponsorRepository:
     @staticmethod
@@ -34,7 +34,7 @@ class SponsorRepository:
             func.sum(Sponsor.budget).desc()
         )
         res=await db.execute(query)
-        return res.scalars().all()
+        return res.mappings().all()
     @staticmethod
     async def get_sponsor_by_min_budget(db:AsyncSession,min_budget:Decimal,limit:int):
         query=select(Sponsor,Tournament.tournament_name).join(

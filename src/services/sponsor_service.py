@@ -27,7 +27,7 @@ class SponsorService:
             await db.rollback()
             raise HTTPException(status_code=409) from e
     async def sponsor_org_analytic(self,db:AsyncSession):
-        sprs=await SponsorRepository.sponsor_org_analytic(db)
+        sprs=await SponsorRepository.get_sponsor_orginizer_analytics(db)
         if len(sprs)==0:
             raise HTTPException(status_code=404)
         return sprs

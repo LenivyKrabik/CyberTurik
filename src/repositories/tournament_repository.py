@@ -186,7 +186,7 @@ class TournamentRepository:
 
     async def create_with_orginizer(db:AsyncSession,data:TournamentAndOrginizerCreate):
         new_org=Orginizer(
-            orginizer_name:data.orginizer_name
+            orginizer_name=data.orginizer_name
         )
         db.add(new_org)
         await db.flush()

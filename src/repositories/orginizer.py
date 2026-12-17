@@ -1,4 +1,4 @@
-from models.Orginizer import *
+from models import *
 from sqlalchemy.ext.asyncio import AsyncSession
 from decimal import Decimal
 from sqlalchemy import select
@@ -25,7 +25,7 @@ class orginizerRepository:
             Tournament.start_date.desc()
         ).limit(1)
         res=await db.execute(query)
-        return res.scalar_one_or_none()
+        return res.mappings().first()
     @staticmethod
     async def new_orginizer(db:AsyncSession,data:OrginizerCreate):
         new_org=Orginizer(
